@@ -1,0 +1,68 @@
+import test from 'node:test'
+import { strict as assert } from 'node:assert'
+import { execFileSync } from 'node:child_process'
+import { readFileSync, existsSync } from 'node:fs'
+import { monthCells, changeMonth, today, isDay, labelDate, validId, serialize, normalizeTags, searchPosts, newest, type Post } from '../src/model'
+import { readPost, readPosts } from '../scripts/content'
+import { toBase64 } from '../src/github'
+import { applyPending } from '../src/storage'
+
+test('한국 시간 자정에 기록 날짜가 바뀐다', () => {
+  assert.equal(today(new Date('2026-12-31T14:59:59Z')), '2026-12-31')
+  assert.equal(today(new Date('2026-12-31T15:00:00Z')), '2027-01-01')
+})
+test('달력은 윤년과 연도 경계에서 일요일부터 토요일까지 표시한다', () => {
+  assert.equal(changeMonth('2026-12',1),'2027-01')
+  assert.equal(changeMonth('2027-01',-1),'2026-12')
+  assert.equal(changeMonth('2027-01',-13),'2025-12')
+  assert.equal(monthCells('2026-12').at(0),'2026-11-29')
+  assert.equal(monthCells('2026-12').at(-1),'2027-01-02')
+  assert.equal(monthCells('2026-08').length,42)
+  assert.equal(monthCells('2026-02').length,28)
+  assert(monthCells('2024-02').includes('2024-02-29'))
+  assert(!isDay('2026-02-29'))
+  assert(!isDay('2026-13-01'))
+  assert(!isDay('2026-03'))
+  assert.equal(labelDate('2026-12-20'),'2026년 12월 20일')
+})
+test('같은 날짜는 작성 시각 순이며 태그와 본문도 검색한다', () => {
+  const p = readPosts().filter(p => p.sample)
+  if (!p.length) return
+  assert.deepEqual(p.filter(post=>post.date==='2026-12-20').sort(newest).map(post=>post.id), ['git-notes','day-question'])
+  assert.equal(searchPosts(p,'#git cached')[0]?.id,'git-notes')
+  assert.deepEqual(normalizeTags(' #AI, 한글,생각 #AI   '),['AI','한글','생각'])
+})
+test('본문과 한글·이모지·여러 줄 메타데이터를 GitHub 형식으로 왕복한다', () => {
+  const post: Post = {
+    id:'doc-123',date:'2026-12-24',category:'기록',title:'"한글" #제목\n---\n새 줄 🌖',
+    created:'2026-12-30T16:00:00Z', cover:'moon', tags:['A:"1"','달빛'],body:'본문과 표\n\n---\n\n한글 🌙'.repeat(2000),
+  }
+  const raw = Buffer.from(toBase64(serialize(post)),'base64').toString('utf8')
+  const {sha, sample, ...out} = readPost(post.id,raw)
+  assert.deepEqual(out,post)
+  assert.equal(sample,false)
+  assert.equal(sha, execFileSync('git',['hash-object','--stdin'],{input:raw,encoding:'utf8'}).trim())
+})
+test('글 경로·표지·형식을 검증하고 파일 버전이 Git과 일치한다', () => {
+  for (const bad of ['','../bad','/','bad.md','x/../test','%2F','a?b#c']) assert(!validId(bad))
+  for (const p of readPosts()) {
+    const path = 'posts/' + p.id + '.md'
+    assert.equal(p.sha,execFileSync('git',['hash-object',path],{encoding:'utf8'}).trim())
+    if (p.cover !== 'none') assert(existsSync('public/images/'+p.cover+'.webp'))
+    assert.equal(readPost(p.id, readFileSync(path,'utf8')).date, p.date)
+  }
+  assert.throws(()=>readPost('abc','---\ninvalid:true\n---\nbody'))
+  assert.throws(()=>readPost('abc','body'))
+})
+test('배포 대기 중 변경은 반영하며 새 원격 버전을 덮어쓰지 않는다', () => {
+  const old:Post = { id:'a',sha:'1',title:'이전',body:'본문',date:'2026-01-01',category:'일상',created:'2026-01-01',tags:[],cover:'none' }
+  const update = {...old,sha:'2',title:'수정'}
+  const latest = {...old,sha:'3',title:'다른 수정'}
+  const pending = [{id:'a',previous:['1'],post:update,at:100}]
+  assert.deepEqual(applyPending([old],pending,200).posts,[update])
+  assert.deepEqual(applyPending([update],pending,200).active,[])
+  assert.deepEqual(applyPending([latest],pending,200).posts,[latest])
+  assert.deepEqual(applyPending([old],pending,1e9).posts,[old])
+  assert.deepEqual(applyPending([old],[{...pending[0],post:null}],200).posts,[])
+  assert.deepEqual(applyPending([],[{...pending[0],previous:[null]}],200).posts,[update])
+})
