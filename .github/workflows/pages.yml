@@ -8,13 +8,13 @@ on:
         description: GitHub-hosted runner
         type: choice
         default: ubuntu-slim
-        options: [ubuntu-slim, ubuntu-latest, ubuntu-24.04-arm]
+        options: [ubuntu-slim, ubuntu-latest, ubuntu-24.04-arm, macos-latest]
 
 permissions:
   contents: read
 
 concurrency:
-  group: ${{ github.workflow }}-${{ github.ref }}
+  group: ${{ github.workflow }}-${{ github.ref }}-${{ inputs.runner || 'ubuntu-slim' }}
   cancel-in-progress: true
 
 jobs:
