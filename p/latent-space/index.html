@@ -1,0 +1,37 @@
+<!doctype html>
+<html lang="ko">
+  <head>
+    <meta http-equiv="Content-Security-Policy" content="default-src &#39;self&#39;; script-src &#39;self&#39;; style-src &#39;self&#39; &#39;unsafe-inline&#39;; img-src &#39;self&#39; data: https:; connect-src &#39;self&#39; https://api.github.com; base-uri &#39;none&#39;; object-src &#39;none&#39;; form-action &#39;self&#39;">
+
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+    <meta name="theme-color" content="#0d0e13">
+    <meta name="referrer" content="no-referrer">
+    <meta name="description" content="복잡한 데이터를 몇 개의 숫자로 바꾸면 무엇이 남을까? 손글씨 숫자들을 작은 지도 위에 놓고 잠재 공간을 떠올려 봤다.">
+    <meta property="og:title" content="잠재 공간은 어떤 모양일까?">
+    <meta property="og:description" content="복잡한 데이터를 몇 개의 숫자로 바꾸면 무엇이 남을까? 손글씨 숫자들을 작은 지도 위에 놓고 잠재 공간을 떠올려 봤다.">
+    <meta property="og:image" content="https://choimagon.github.io/latent_space/images/latent.webp">
+    <meta property="og:type" content="article">
+    <title>잠재 공간은 어떤 모양일까? · Latent Space</title>
+    <link rel="icon" type="image/svg+xml" href="/latent_space/images/mark.svg">
+    <link rel="preload" as="image" href="/latent_space/images/moon.webp">
+    <script type="module" crossorigin src="/latent_space/assets/index-DWGTg9xG.js"></script>
+    <link rel="stylesheet" crossorigin href="/latent_space/assets/index-Cn3NOjxc.css">
+  <link rel="canonical" href="https://choimagon.github.io/latent_space/p/latent-space/"></head>
+  <body>
+    <div id="root"></div>
+    <noscript><h1>잠재 공간은 어떤 모양일까?</h1><pre style="white-space:pre-wrap">복잡한 데이터를 몇 개의 숫자로 바꾸면 무엇이 남을까? 손글씨 숫자들을 작은 지도 위에 놓고 잠재 공간을 떠올려 봤다.
+
+## 손글씨를 점 하나로
+
+종이에 숫자 2를 열 번 쓴다. 어떤 2는 둥글고 어떤 2는 아래쪽이 길다. 이 차이를 표현할 좌표 두 개를 고를 수 있다면 가로축은 굽은 정도, 세로축은 밑변의 길이로 정해 볼 만하다.
+
+이제 열 개의 손글씨가 종이 위의 열 개의 점이 된다. 무엇을 축으로 정했느냐에 따라 가까운 이웃도 달라진다.
+
+## 모델이 찾은 좌표
+
+오토인코더의 인코더는 원본을 다시 그리는 데 필요한 정보를 벡터에 담는다. 그 좌표에 사람이 붙일 만한 이름이 항상 있는 건 아니다. 가까운 점이 어떤 특징을 공유하는지도 학습 방식에 따라 달라진다.
+
+**다음 실험**은 두 점 사이를 조금씩 옮겨 가며 디코더가 어떤 숫자를 그려 내는지 관찰하는 것이다. 지도 위에서 가까워 보인 이유를 직접 눈으로 확인해 보고 싶다.</pre></noscript>
+  </body>
+</html>

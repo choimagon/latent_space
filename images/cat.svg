@@ -1,0 +1,80 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64" width="64" height="64">
+  <defs>
+    <clipPath id="avatar-clip">
+      <circle cx="32" cy="32" r="32"/>
+    </clipPath>
+    <clipPath id="moon-clip">
+      <circle cx="32.5" cy="26" r="19"/>
+    </clipPath>
+    <linearGradient id="sky-grad" x1="12%" y1="0%" x2="88%" y2="100%">
+      <stop offset="0%" stop-color="#0b1636"/>
+      <stop offset="48%" stop-color="#172e64"/>
+      <stop offset="84%" stop-color="#244282"/>
+      <stop offset="100%" stop-color="#2d4b8c"/>
+    </linearGradient>
+    <radialGradient id="moon-halo" cx="32.5" cy="26" r="34" gradientUnits="userSpaceOnUse">
+      <stop offset="44%" stop-color="#d2c3f8" stop-opacity="0.46"/>
+      <stop offset="70%" stop-color="#968cda" stop-opacity="0.22"/>
+      <stop offset="100%" stop-color="#1f3874" stop-opacity="0"/>
+    </radialGradient>
+    <radialGradient id="moon-grad" cx="26.5" cy="20" r="23.5" gradientUnits="userSpaceOnUse">
+      <stop offset="0%" stop-color="#f6f1ff"/>
+      <stop offset="42%" stop-color="#e3d7fb"/>
+      <stop offset="78%" stop-color="#cab8f0"/>
+      <stop offset="100%" stop-color="#b49ee4"/>
+    </radialGradient>
+    <linearGradient id="cat-grad" x1="50%" y1="15%" x2="50%" y2="100%">
+      <stop offset="0%" stop-color="#111526"/>
+      <stop offset="45%" stop-color="#0a0c17"/>
+      <stop offset="100%" stop-color="#070810"/>
+    </linearGradient>
+    <linearGradient id="eye-grad" x1="50%" y1="0%" x2="50%" y2="100%">
+      <stop offset="0%" stop-color="#fff4c4"/>
+      <stop offset="55%" stop-color="#f7c862"/>
+      <stop offset="100%" stop-color="#e09e34"/>
+    </linearGradient>
+  </defs>
+
+  <g clip-path="url(#avatar-clip)">
+    <rect width="64" height="64" fill="url(#sky-grad)"/>
+    <circle cx="32.5" cy="26" r="34" fill="url(#moon-halo)"/>
+
+    <g>
+      <circle cx="11.5" cy="16.5" r="3.6" fill="#fff3cf" fill-opacity="0.18"/>
+      <path d="M11.5 13.3C11.9 15.6 12.4 16.1 14.7 16.5C12.4 16.9 11.9 17.4 11.5 19.7C11.1 17.4 10.6 16.9 8.3 16.5C10.6 16.1 11.1 15.6 11.5 13.3Z" fill="#fff4d4"/>
+      <circle cx="19.5" cy="8" r="1.1" fill="#eef3ff" fill-opacity="0.9"/>
+      <circle cx="7.8" cy="29" r="1" fill="#dce8ff" fill-opacity="0.85"/>
+      <circle cx="10.5" cy="40.5" r="0.85" fill="#fff1cc" fill-opacity="0.8"/>
+      <circle cx="41.5" cy="6" r="0.7" fill="#e5ecff" fill-opacity="0.7"/>
+      <circle cx="48.8" cy="10.6" r="1.15" fill="#fff4d4" fill-opacity="0.92"/>
+      <circle cx="55.8" cy="21.5" r="0.95" fill="#e0ebff" fill-opacity="0.85"/>
+      <circle cx="55.5" cy="32" r="0.75" fill="#d6e4ff" fill-opacity="0.72"/>
+    </g>
+
+    <g>
+      <circle cx="32.5" cy="26" r="19" fill="url(#moon-grad)"/>
+      <g clip-path="url(#moon-clip)">
+        <circle cx="43.8" cy="19.8" r="5" fill="#9a83cf" fill-opacity="0.18"/>
+        <circle cx="46.4" cy="26" r="2.8" fill="#9a83cf" fill-opacity="0.15"/>
+        <circle cx="19" cy="23.2" r="3.8" fill="#9a83cf" fill-opacity="0.14"/>
+        <circle cx="30.5" cy="12.8" r="3.4" fill="#9a83cf" fill-opacity="0.12"/>
+        <circle cx="32.5" cy="26" r="18.6" fill="none" stroke="#ffffff" stroke-opacity="0.28" stroke-width="0.8"/>
+      </g>
+    </g>
+
+    <path d="M-2 57.5Q16 54.5 33 56.5Q49 58.5 66 56.5L66 66L-2 66Z" fill="#122044"/>
+    <path d="M-2 57.5Q16 54.5 33 56.5Q49 58.5 66 56.5" fill="none" stroke="#8c9ad6" stroke-opacity="0.25" stroke-width="0.75"/>
+
+    <g>
+      <path d="M39.5 52Q41.2 54.2 43.8 54.3L39 57Z" fill="#090b15"/>
+      <path d="M38 55.6C45.8 56.4 52.8 50.6 52 42.6C51.5 37.9 48.6 35 46.2 36.9" fill="none" stroke="#090b15" stroke-width="3.1" stroke-linecap="round"/>
+      <path d="M18.6 64C16.8 57.5 16.8 48 21.2 41.2C22.4 39.2 23.4 37.4 24.1 35.8C20.5 34.2 19.1 30.6 20.8 25.8C20.3 21.8 20.4 17.8 21.5 15.5Q21.8 14.9 22.4 15.4C24.1 17.6 25.4 20.4 26.4 23.2Q30 22.3 33.6 23.2C34.6 20.4 35.9 17.6 37.6 15.4Q38.2 14.9 38.5 15.5C39.6 17.8 39.7 21.8 39.2 25.8C40.9 30.6 39.5 34.2 35.9 35.8C36.6 37.4 37.6 39.2 38.4 42.5C40.2 48.5 41 56.5 39.8 64Z" fill="url(#cat-grad)"/>
+      <path d="M23.4 29.2Q26 27.2 28 30.6Q25.3 32.6 23.4 29.2Z" fill="url(#eye-grad)"/>
+      <path d="M36.6 29.2Q34 27.2 32 30.6Q34.7 32.6 36.6 29.2Z" fill="url(#eye-grad)"/>
+      <circle cx="25.5" cy="29.4" r="0.55" fill="#fffbe8" fill-opacity="0.85"/>
+      <circle cx="34.1" cy="29.4" r="0.55" fill="#fffbe8" fill-opacity="0.85"/>
+    </g>
+
+    <circle cx="32" cy="32" r="31.5" fill="none" stroke="#d8ccf8" stroke-opacity="0.22" stroke-width="1"/>
+  </g>
+</svg>
