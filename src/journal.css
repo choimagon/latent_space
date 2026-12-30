@@ -21,9 +21,10 @@
 .calendar-grid { display:grid; grid-template-columns:repeat(7, minmax(0,1fr)); text-align:center }
 .weekday { color:var(--muted); font-size:12px; font-weight:480; line-height:27px; margin-bottom:5px }
 .day {position:relative; display:grid; place-items:center; height:36px; font:510 13px/1 var(--english); color:#cbccda }
-.day span { position:relative; display:grid; place-items:center; width:29px; height:29px; border-radius:50%; border:1px solid transparent; transition:background-color .15s }
+.day span[aria-hidden] { position:relative; display:grid; place-items:center; width:29px; height:29px; border-radius:50%; border:1px solid transparent; transition:background-color .15s }
+.sr-only {position:absolute; width:1px; height:1px; clip-path:inset(50%); overflow:hidden; white-space:nowrap}
 .day.has-post {color:var(--white); font-weight:650}
-.day.outside {color:#696b7f}
+.day.outside {color:#83869d}
 .day[aria-current] span {color:var(--accent-light); border-color:var(--accent)}
 .day:hover span {background-color:#2a2b39}
 .day[aria-pressed="true"] span {background-color:var(--accent); color:#19152b; font-weight:730}
@@ -114,7 +115,7 @@
   .journal-layout {--rail:245px;column-gap:34px}
   .calendar {padding:13px 13px 17px}
   .day {height:34px}
-  .day span {width:27px; height:27px}
+  .day span[aria-hidden] {width:27px; height:27px}
   .entry {gap:22px}
   .entry-art {width:28%; min-width:142px;aspect-ratio:1.32}
   .entry p {font-size:14.5px}
@@ -134,15 +135,15 @@
 }
 @media(max-width:760px) {
   .rail {display:contents}
-  .journal-layout {grid-template-areas:"dates" "articles" "sections";grid-template-columns:minmax(0,1fr);grid-template-rows:auto auto auto;gap:29px; padding-block:23px 46px}
-  .calendar {padding:13px 16px 17px;border-radius:14px}
+  .journal-layout {grid-template-areas:"dates" "sections" "articles";grid-template-columns:minmax(0,1fr);grid-template-rows:auto auto auto;gap:18px; padding-block:20px 46px}
+  .calendar {padding:10px 16px 14px;border-radius:14px}
   .month-actions {margin:0 -4px 4px 4px}
   .month-actions .icon-btn {height:32px;width:34px}
   .month-actions h2 {font-size:16px}
   .month-actions>div {gap:7px}
   .weekday {margin:0}
   .day {font-size:13px; height:34px}
-  .day span {width:26px;height:26px}
+  .day span[aria-hidden] {width:26px;height:26px}
   .feed-bar {min-height:45px;padding-bottom:12px}
   .feed-bar h2 {font-size:21px;gap:8px}
   .feed-bar h2 span {font-size:15px}
@@ -155,11 +156,13 @@
   .entry-meta {gap:8px}
   .category {font-size:13px}
   .entry-meta time,.tags {font-size:12px}
-  .categories {padding:0;display:flex; flex-wrap:wrap;gap:6px}
-  .categories h2 {width:100%;margin:0 0 6px;font-size:16px}
-  .categories a {padding:8px 10px;background:var(--surface);font-size:13px;gap:7px}
+  .categories {padding:2px 0 4px;display:flex; overflow-x:auto; min-width:0; gap:7px; scrollbar-width:none}
+  .categories h2 {position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%);margin:0}
+  .categories a {flex:none;padding:7px 13px;background:var(--surface);font-size:13px;gap:7px;border-radius:20px;border:1px solid var(--line);white-space:nowrap}
+  .categories a:focus-visible {outline-offset:-2px}
+  .categories a.active {border-color:#b9a5ff46;background-color:#b9a5ff18}
   .categories a+a {margin:0}
-  .categories a svg {width:15px;height:15px}
+  .categories a svg {display:none}
   .archive-line {gap:14px}
   .archive-title {font-size:15px}
   .tag-index {gap:9px}
@@ -167,6 +170,9 @@
   .empty {padding-block:50px}
 }
 @media(max-width:510px) {
+  .categories {gap:6px}
+  .categories a {padding-inline:clamp(9px,2.7vw,13px)}
+  .categories a span {display:none}
   .entry {gap:14px;align-items:flex-start}
   .entry-art {margin-top:6px;border-radius:8px;width:28%; aspect-ratio:1.02}
   .entry h3 {font-size:18px; letter-spacing:-.024em}

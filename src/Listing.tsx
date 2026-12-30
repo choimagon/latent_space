@@ -1,4 +1,4 @@
-import { useEffect, useMemo, useRef, useState } from 'react'
+import { useEffect, useMemo, useRef, useState, type KeyboardEvent } from 'react'
 import {
   AlignLeft, ArrowUpDown, BookOpen, Bookmark, CalendarDays, Check, ChevronDown, ChevronLeft, ChevronRight,
   Code2, Coffee, Feather, Folder, Hash, LayoutGrid, List, NotebookPen, PenLine, X,
@@ -17,9 +17,29 @@ function Calendar() {
   const homeMonth = (posts.length && posts.every(p => p.sample) && !posts.some(p => p.date.startsWith(currentDay.slice(0,7)))
     ? posts[0].date : currentDay).slice(0,7)
   const [month, setMonth] = useState(() => selected.slice(0,7) || homeMonth)
+  const grid = useRef<HTMLDivElement>(null)
+  const [focusDate,focusOn] = useState('')
+  const tabStop = [focusDate, selected, currentDay, month+'-01'].find(d => d.startsWith(month))
   useEffect(() => {
-    if (selected) setMonth(selected.slice(0,7))
+    if (selected) {
+      setMonth(selected.slice(0,7))
+      focusOn(selected)
+    }
   }, [selected])
+  function move(event: KeyboardEvent<HTMLButtonElement>, date:string) {
+    const d = new Date(date + 'T00:00:00Z')
+    const offset:Record<string,number> = {
+      ArrowLeft:-1, ArrowRight:1, ArrowUp:-7, ArrowDown:7, Home:-d.getUTCDay(), End:6-d.getUTCDay(),
+    }
+    if (event.altKey || event.ctrlKey || event.metaKey || !Object.hasOwn(offset, event.key)) return
+    event.preventDefault()
+    d.setUTCDate(d.getUTCDate() + offset[event.key])
+    const target = d.toISOString().slice(0,10)
+    if (!isDay(target)) return
+    setMonth(target.slice(0,7))
+    focusOn(target)
+    requestAnimationFrame(() => grid.current?.querySelector<HTMLButtonElement>('[data-date="'+target+'"]')?.focus())
+  }
   const choose = (date: string) => {
     if (!isDay(date)) return
     setMonth(date.slice(0,7))
@@ -34,7 +54,7 @@ function Calendar() {
         <button className="icon-btn" onClick={() => setMonth(changeMonth(month,1))} aria-label="다음 달"><ChevronRight size={18}/></button>
       </div>
     </div>
-    <div className="calendar-grid">
+    <div className="calendar-grid" ref={grid}>
       {days.map(day => <span className="weekday" key={day}>{day}</span>)}
       {monthCells(month).map(date => {
         const count = byDate.get(date) ?? 0
@@ -42,9 +62,11 @@ function Calendar() {
         const active = selected === date
         const label = `${labelDate(date)}${isToday ? ' 오늘' : ''} · ${count ? '글 ' + count + '개' : '글 없음'}`
         return <button className={'day' + (!date.startsWith(month) ? ' outside' : '') + (count ? ' has-post' : '')}
-          key={date} aria-label={label} title={label} aria-pressed={active} aria-current={isToday ? 'date' : undefined}
+          key={date} data-date={date} title={label} aria-pressed={active} aria-current={isToday ? 'date' : undefined}
+          tabIndex={date === tabStop ? 0 : -1} onKeyDown={e => move(e,date)} onFocus={()=>focusOn(date)}
           disabled={!isDay(date)} onClick={() => choose(date)}>
-          <span>{Number(date.split('-')[2])}</span>
+          <span aria-hidden="true">{Number(date.split('-')[2])}</span>
+          <span className="sr-only">{label}</span>
           {count > 0 && <i aria-hidden="true">{count > 1 && <b/>}</i>}
         </button>
       })}

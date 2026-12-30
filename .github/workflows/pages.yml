@@ -3,17 +3,23 @@ on:
   push:
     branches: [main]
   workflow_dispatch:
+    inputs:
+      runner:
+        description: GitHub-hosted runner
+        type: choice
+        default: ubuntu-slim
+        options: [ubuntu-slim, ubuntu-latest, ubuntu-24.04-arm]
 
 permissions:
   contents: read
 
 concurrency:
-  group: pages
+  group: ${{ github.workflow }}-${{ github.ref }}
   cancel-in-progress: true
 
 jobs:
   build:
-    runs-on: ubuntu-24.04-arm
+    runs-on: ${{ inputs.runner || 'ubuntu-slim' }}
     steps:
       - uses: actions/checkout@v7
         with:
@@ -30,7 +36,7 @@ jobs:
           path: dist
   deploy:
     needs: build
-    runs-on: ubuntu-24.04-arm
+    runs-on: ${{ inputs.runner || 'ubuntu-slim' }}
     permissions:
       pages: write
       id-token: write

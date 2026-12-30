@@ -34,6 +34,8 @@ export interface Journal {
   open: (modal: Panel) => void
   toast: (message: string) => void
   updatePost: (post: Post, deleted?: boolean) => void
+  refresh: () => Promise<void>
+  refreshing: boolean
   listRoute: string
 }
 export const JournalContext = createContext<Journal | null>(null)

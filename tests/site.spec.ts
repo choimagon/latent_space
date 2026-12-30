@@ -5,7 +5,7 @@ import { readPost } from '../scripts/content'
 const gitEndpoint = 'https://api.github.com/repos/choimagon/latent_space'
 const button = (p:Page,name:string) => p.getByRole('button',{name,exact:true})
 const link = (p:Page,name:string) => p.getByRole('link',{name,exact:true})
-const day = (p:Page,date:string) => p.locator('.day[aria-label^="'+date+'"]')
+const day = (p:Page,date:string) => p.locator('.day[title^="'+date+'"]')
 const open = async (p:Page) => {
   await p.clock.setFixedTime(new Date('2026-12-31T00:30:00+09:00'))
   await p.addInitScript(() => localStorage.setItem('latent-space:v1:samples','true'))
@@ -36,6 +36,13 @@ test('날짜 표시, 같은 날 두 글, 달 전환과 해제',async ({page})=>{
   await expect(page.locator('.month-actions h2')).toHaveText('2027년 1월')
   await button(page,'오늘').click()
   await expect(day(page,'2026년 12월 31일')).toHaveAttribute('aria-current','date')
+  await day(page,'2026년 12월 31일').focus()
+  await page.keyboard.press('ArrowRight')
+  await expect(day(page,'2027년 1월 1일')).toBeFocused()
+  await page.keyboard.press('ArrowUp')
+  await expect(day(page,'2026년 12월 25일')).toBeFocused()
+  await page.keyboard.press('Enter')
+  await expect(page.locator('#feed-title')).toContainText('2026년 12월 25일')
 })
 test('빈 날, 자동 저장, 초안 불러오기, Markdown 미리보기와 다운로드',async ({page})=>{
   await open(page)
@@ -177,4 +184,29 @@ test('예시 복사 후 새로고침해도 독립 초안과 토큰 없는 업로
   expect(post.sample).toBe(false)
   expect(post.cover).toBe('journal')
   expect(post.body).toContain('세 문장')
+})
+test('배포 전 최신 Markdown을 가져오고 불완전한 응답에도 기존 목록을 유지한다',async({page})=>{
+  const sha = 'a'.repeat(40)
+  let incomplete = false
+  const source = '---\ntitle: "새 기록"\ndate: "2026-12-25"\ncategory: "생각"\n---\n\n별이 밝은 밤 🌙'
+  await page.route(gitEndpoint+'/git/**',async route=>{
+    expect(route.request().method()).toBe('GET')
+    expect(route.request().headers().authorization).toBeUndefined()
+    if (route.request().url().endsWith('/git/blobs/'+sha)) {
+      await route.fulfill({json:{sha,encoding:'base64',content:Buffer.from(source).toString('base64')}})
+    } else {
+      await route.fulfill({json:{truncated:incomplete,tree:[{path:'posts/new-note.md',type:'blob',sha,size:128}]}})
+    }
+  })
+  await open(page)
+  await button(page,'내 메뉴').click()
+  await button(page,'GitHub에서 최신 글 불러오기').click()
+  await expect(page.locator('.entry h3')).toHaveText(['새 기록'])
+  await expect(day(page,'2026년 12월 25일').locator('i')).toBeVisible()
+  await expect(page.locator('.entry p')).toContainText('별이 밝은 밤 🌙')
+  incomplete = true
+  await button(page,'내 메뉴').click()
+  await button(page,'GitHub에서 최신 글 불러오기').click()
+  await expect(page.locator('.toast')).toContainText('기존 글을 유지')
+  await expect(page.locator('.entry h3')).toHaveText(['새 기록'])
 })

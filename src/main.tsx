@@ -13,6 +13,7 @@ import { getRoute, JournalContext, resolvePermalink, type Panel } from './contex
 import { acknowledge, load, recentPosts, setDraft, store } from './storage'
 import { Footer, Header, Hero, Panels } from './Shared'
 import Listing from './Listing'
+import { syncPosts } from './github'
 
 const Editor = lazy(() => import('./Editor'))
 const Reader = lazy(() => import('./Reader'))
@@ -26,6 +27,7 @@ function App() {
   const [bookmarks,setBookmarks] = useState<string[]>(() => load('bookmarks',[]))
   const [showSamples,setSamples] = useState(() => load('samples', !initialPosts.some(p => !p.sample)))
   const [token,setToken] = useState('')
+  const [refreshing,setRefreshing] = useState(false)
   const [message,show] = useState('')
   const timer = useRef<number | undefined>(undefined)
   const [currentDay,setCurrentDay] = useState(() => today())
@@ -94,6 +96,23 @@ function App() {
     if (!store('bookmarks', next)) toast('브라우저 저장 기능을 사용할 수 없어요.')
     else toast(add ? '북마크에 추가했어요.' : '북마크를 해제했어요.')
   }
+  async function refresh() {
+    if (refreshing) return
+    setRefreshing(true)
+    try {
+      const fresh = await syncPosts(allPosts,token)
+      setPosts(previous => previous === allPosts ? fresh : previous)
+      if (!allPosts.some(p => !p.sample) && fresh.some(p => !p.sample)) {
+        setSamples(false)
+        store('samples',false)
+      }
+      toast('GitHub에서 최신 글을 확인했어요.')
+    } catch (error) {
+      toast(error instanceof Error ? error.message : 'GitHub에서 글을 가져오지 못했어요.')
+    } finally {
+      setRefreshing(false)
+    }
+  }
   function updatePost(post:Post,deleted = false) {
     const original = allPosts.find(p => p.id === post.id)
     acknowledge(post.id, original?.sha, deleted ? null : post)
@@ -116,7 +135,7 @@ function App() {
   }
   return <JournalContext.Provider value={{
     posts,allPosts,bookmarks,showSamples,token,route,currentDay,listRoute,open,
-    toggleSamples,toggleBookmark,write,updatePost,setToken,toast,
+    toggleSamples,toggleBookmark,write,updatePost,setToken,toast,refresh,refreshing,
   }}>
     <a href="#main" className="skip" onClick={e=>{e.preventDefault();document.querySelector('main')?.focus()}}>본문으로 건너뛰기</a>
     <Header/>

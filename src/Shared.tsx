@@ -2,7 +2,7 @@ import { useEffect, useRef, useState, type ReactNode, type FormEvent } from 'rea
 import {
   ArrowUpRight, Bookmark, Check, ChevronRight, CircleAlert, Clock3, Download,
   FilePenLine, FileText, FlaskConical, KeyRound, Link2Off, Menu, PenLine,
-  Search, Trash2, X, Globe2, ExternalLink, BookOpen, LockKeyhole,
+  Search, Trash2, X, Globe2, ExternalLink, BookOpen, LockKeyhole, RefreshCw,
 } from 'lucide-react'
 import { github, postLink, repo, searchPosts, shortDate, type Post, tagLink } from './model'
 import { connect, tokenURL, tokenHelp } from './github'
@@ -122,7 +122,7 @@ function SearchPanel() {
   </Dialog>
 }
 function ProfilePanel({mobile}: {mobile:boolean}) {
-  const {token, open, setToken, showSamples, toggleSamples, allPosts, toast} = useJournal()
+  const {token, open, setToken, showSamples, toggleSamples, allPosts, toast, refresh, refreshing} = useJournal()
   return <Dialog title={mobile ? '메뉴' : '내 메뉴'} close={() => open(null)} className="profile-panel">
     {mobile && <Navigation onClick={() => open(null)}/>}
     <div className="profile-line">
@@ -132,6 +132,7 @@ function ProfilePanel({mobile}: {mobile:boolean}) {
     </div>
     <div className="options">
       <button onClick={() => open('drafts')}><FilePenLine size={18}/>임시 저장 글 <small>{getDrafts().length}</small><ChevronRight size={15}/></button>
+      <button disabled={refreshing} onClick={() => {open(null);void refresh()}}><RefreshCw size={18}/>{refreshing ? '불러오는 중…' : 'GitHub에서 최신 글 불러오기'}</button>
       {allPosts.some(p => p.sample) && <button onClick={() => {toggleSamples(); open(null)}}><FlaskConical size={18}/>예시 글 {showSamples ? '숨기기' : '보기'}<ChevronRight size={15}/></button>}
       {token ? <button onClick={() => { setToken('');open(null);toast('GitHub 연결을 해제했어요.') }}><Link2Off size={18}/>GitHub 연결 해제</button>
         : <button onClick={() => open('connect')}><KeyRound size={18}/>GitHub 연결<ChevronRight size={15}/></button>}

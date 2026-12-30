@@ -8,11 +8,14 @@ import { Markdown } from './Markdown'
 import published from 'virtual:posts'
 
 export default function Reader({post}: {post?:Post}) {
-  const {posts, toast, listRoute, updatePost} = useJournal()
+  const {posts, toast, listRoute, updatePost, refresh, refreshing} = useJournal()
   const [deleting,setDeleting] = useState(false)
   const [share,setShare] = useState('')
   if (!post) return <main id="main" className="narrow reader" tabIndex={-1}>
-    <Empty title="글을 찾을 수 없어요"><p>방금 저장한 글이라면 배포가 끝난 후 새로고침해 주세요.</p><a className="secondary" href="#/">홈으로</a></Empty>
+    <Empty title="글을 찾을 수 없어요"><p>방금 저장한 글이라면 GitHub에서 불러와 보세요.</p>
+      <button className="secondary" disabled={refreshing} onClick={refresh}>{refreshing ? '불러오는 중…' : 'GitHub에서 최신 글 불러오기'}</button>
+      <a className="text-link" href="#/">홈으로</a>
+    </Empty>
   </main>
   const index = posts.findIndex(p => p.id === post.id)
   const older = index < 0 ? null : posts[index+1]
