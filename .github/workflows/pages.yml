@@ -7,19 +7,19 @@ on:
       runner:
         description: GitHub-hosted runner
         type: choice
-        default: ubuntu-slim
-        options: [ubuntu-slim, ubuntu-latest, ubuntu-24.04-arm, macos-latest]
+        default: ubuntu-latest
+        options: [ubuntu-latest, ubuntu-slim, ubuntu-24.04-arm, macos-latest]
 
 permissions:
   contents: read
 
 concurrency:
-  group: ${{ github.workflow }}-${{ github.ref }}-${{ inputs.runner || 'ubuntu-slim' }}
+  group: ${{ github.workflow }}-${{ github.ref }}
   cancel-in-progress: true
 
 jobs:
   build:
-    runs-on: ${{ inputs.runner || 'ubuntu-slim' }}
+    runs-on: ${{ inputs.runner || 'ubuntu-latest' }}
     steps:
       - uses: actions/checkout@v7
         with:
@@ -35,8 +35,9 @@ jobs:
         with:
           path: dist
   deploy:
+    if: github.ref == 'refs/heads/main'
     needs: build
-    runs-on: ${{ inputs.runner || 'ubuntu-slim' }}
+    runs-on: ${{ inputs.runner || 'ubuntu-latest' }}
     permissions:
       pages: write
       id-token: write

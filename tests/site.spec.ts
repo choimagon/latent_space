@@ -210,3 +210,49 @@ test('배포 전 최신 Markdown을 가져오고 불완전한 응답에도 기�
   await expect(page.locator('.toast')).toContainText('기존 글을 유지')
   await expect(page.locator('.entry h3')).toHaveText(['새 기록'])
 })
+
+test('직접 올린 파일과 같은 초안은 기존 글로 수정하고 다른 원본은 보호한다',async({page})=>{
+  await open(page)
+  await button(page,'글쓰기').click()
+  await page.getByLabel('제목',{exact:true}).fill('직접 올린 글')
+  await page.getByLabel('본문',{exact:true}).fill('업로드한 본문')
+  await button(page,'GitHub 저장').click()
+  await button(page,'파일로 직접 올리기').click()
+  const download = page.waitForEvent('download')
+  await button(page,'글 파일 내려받기').click()
+  const file = await download
+  const filename = file.suggestedFilename()
+  const original = await readFile(await file.path(),'utf8')
+  let raw = original.replace('업로드한 본문','다른 곳에서 바꾼 본문')
+  let submitted = ''
+  await page.route(gitEndpoint+'**',async route=>{
+    const req = route.request()
+    const sha = readPost(filename.slice(0,-3),raw).sha
+    if (req.url().endsWith('/git/trees/main?recursive=1')) {
+      await route.fulfill({json:{tree:[{path:'posts/'+filename,type:'blob',sha,size:Buffer.byteLength(raw)}]}})
+    } else if (req.url().endsWith('/git/blobs/'+sha)) {
+      await route.fulfill({json:{sha,encoding:'base64',content:Buffer.from(raw).toString('base64')}})
+    } else if (req.method()==='PUT') {
+      submitted = req.postDataJSON().sha
+      await route.fulfill({json:{content:{sha:'f'.repeat(40)}}})
+    } else await route.fulfill({json:{full_name:'choimagon/latent_space',permissions:{push:true}}})
+  })
+  await button(page,'취소').click()
+  await button(page,'내 메뉴').click()
+  await button(page,'GitHub에서 최신 글 불러오기').click()
+  await expect(page.locator('.toast')).toContainText('최신 글을 확인')
+  await expect(button(page,'GitHub 저장')).toBeDisabled()
+  await expect(page.getByLabel('본문',{exact:true})).toHaveValue('업로드한 본문')
+  raw = original
+  await button(page,'내 메뉴').click()
+  await button(page,'GitHub에서 최신 글 불러오기').click()
+  await expect(button(page,'GitHub 저장')).toBeEnabled()
+  await link(page,'나가기').click()
+  await link(page,'수정').click()
+  await page.getByLabel('본문',{exact:true}).fill('수정한 본문')
+  await button(page,'GitHub 저장').click()
+  await page.getByLabel('GitHub 토큰').fill('test-only-credential')
+  await button(page,'GitHub에 공개 저장').click()
+  await expect(page.locator('.prose')).toContainText('수정한 본문')
+  expect(submitted).toBe(readPost(filename.slice(0,-3),original).sha)
+})

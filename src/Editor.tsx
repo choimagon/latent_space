@@ -40,11 +40,15 @@ export default function Editor() {
   const {route,allPosts,posts,toast,open,updatePost,listRoute} = useJournal()
   const source = allPosts.find(p=>p.id===route.value)
   const [loaded] = useState(() => getDraft(route.value))
-  const [post,setPost] = useState<Post>(() => {
+  const [draft,setPost] = useState<Post>(() => {
     if (loaded) return loaded.post
     if (source?.sample) return {...source, ...{id:idFor(today()), sha:undefined, sample:false, date:today(), created:new Date().toISOString()}}
     return source ?? emptyPost(route.value)
   })
+  // A Markdown file uploaded in GitHub's UI leaves a draft without a blob ID.
+  // Only reuse that version when every published field still matches the draft.
+  const post = !draft.sha && source?.sha && !source.sample && draft.id === source.id
+    && serialize(draft) === serialize(source) ? {...draft, sha:source.sha} : draft
   const [tagInput,setTagInput] = useState(post.tags.join(', '))
   const [preview,showPreview] = useState(false)
   const [publish,showPublish] = useState(false)
@@ -52,7 +56,7 @@ export default function Editor() {
   const [status,setStatus] = useState<'saved'|'empty'|'failed'>(loaded ? 'saved' : 'empty')
   const editor = useRef<HTMLTextAreaElement>(null)
   const categoryOptions = [...new Set([...categories,...posts.map(p=>p.category)])]
-  const stale = post.sha && source?.sha !== post.sha
+  const stale = post.sha ? source?.sha !== post.sha : source?.id === post.id
   const back = source ? postLink(source) : listRoute
 
   useEffect(() => {
@@ -118,7 +122,7 @@ export default function Editor() {
     showPublish(true)
   }
   function copy() {
-    const next = {...post, id:idFor(post.date), sha:undefined, created:new Date().toISOString()}
+    const next = {...post, id:idFor(isDay(post.date) ? post.date : today()), sha:undefined, created:new Date().toISOString()}
     if (!setDraft(next.id,next)) {setStatus('failed');return}
     location.hash = '#/write/'+next.id
   }
@@ -134,7 +138,7 @@ export default function Editor() {
       </div>
     </header>
     {source?.sample && <p className="callout">예시를 복사한 새 글입니다. 원문은 그대로 유지됩니다.</p>}
-    {stale && <div className="callout">초안을 쓴 뒤 원문이 변경되었습니다. <button onClick={copy}>새 글로 복사</button></div>}
+    {stale && <div className="callout">초안과 GitHub의 원본이 다릅니다. <button onClick={copy}>새 글로 복사</button></div>}
     {error && <p className="error" role="alert">{error}</p>}
     {status === 'failed' && <p className="error" role="alert">자동 저장 실패. 글을 잃지 않도록 Markdown 파일을 내려받으세요.</p>}
     {preview ? <article className="reader preview">
