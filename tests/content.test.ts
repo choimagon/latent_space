@@ -26,9 +26,12 @@ test('달력은 윤년과 연도 경계에서 일요일부터 토요일까지 �
   assert.equal(labelDate('2026-12-20'),'2026년 12월 20일')
 })
 test('같은 날짜는 작성 시각 순이며 태그와 본문도 검색한다', () => {
-  const p = readPosts().filter(p => p.sample)
-  if (!p.length) return
-  assert.deepEqual(p.filter(post=>post.date==='2026-12-20').sort(newest).map(post=>post.id), ['git-notes','day-question'])
+  const first: Post = {
+    title:'질문',id:'day-question',date:'2026-12-20',created:'2026-12-20T09:00:00+09:00',
+    category:'생각',tags:[],body:'무엇을 배웠을까?',cover:'none',
+  }
+  const p = [first, {...first,id:'git-notes',created:'2026-12-20T21:00:00+09:00',tags:['Git'],body:'git diff --cached'}]
+  assert.deepEqual(p.sort(newest).map(post=>post.id), ['git-notes','day-question'])
   assert.equal(searchPosts(p,'#git cached')[0]?.id,'git-notes')
   assert.deepEqual(normalizeTags(' #AI, 한글,생각 #AI   '),['AI','한글','생각'])
 })

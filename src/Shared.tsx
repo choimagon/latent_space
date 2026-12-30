@@ -1,6 +1,6 @@
 import { useEffect, useRef, useState, type ReactNode, type FormEvent } from 'react'
 import {
-  ArrowUpRight, Bookmark, Check, ChevronRight, CircleAlert, Clock3,
+  ArrowUpRight, Bookmark, Check, ChevronRight, CircleAlert, Clock3, Download,
   FilePenLine, FileText, FlaskConical, KeyRound, Link2Off, Menu, PenLine,
   Search, Trash2, X, Globe2, ExternalLink, BookOpen, LockKeyhole,
 } from 'lucide-react'
@@ -159,14 +159,16 @@ function DraftsPanel() {
   </Dialog>
 }
 
-export function GitDialog({action, title, onAccept, close}: {
-  action: 'connect' | 'publish' | 'delete', title?: string, onAccept?: (key: string) => Promise<void>, close: () => void
+export function GitDialog({action, title, file, onAccept, close}: {
+  action: 'connect' | 'publish' | 'delete', title?: string,
+  file?: {name: string, download: () => void}, onAccept?: (key: string) => Promise<void>, close: () => void
 }) {
   const {token,setToken,toast} = useJournal()
   const [input,setInput] = useState('')
   const [busy,setBusy] = useState(false)
   const [error,setError] = useState('')
   const [replace, setReplace] = useState(false)
+  const [manual,setManual] = useState(false)
   const needKey = !token || replace
   const name = {connect:'GitHub 연결',publish:'GitHub에 공개 저장',delete:'글 삭제'}[action]
   async function submit(event: FormEvent) {
@@ -197,7 +199,19 @@ export function GitDialog({action, title, onAccept, close}: {
           : '저장한 글은 누구나 볼 수 있습니다. 비공개 메모는 초안으로 보관해 주세요.'}</p></div>
       </div>
       {title && <strong className="git-title">{title}</strong>}
-      {needKey ? <div className="instructions">
+      {file && needKey && <div className="publish-mode">
+        <button type="button" disabled={busy} aria-pressed={!manual} onClick={()=>setManual(false)}>토큰으로 바로 저장</button>
+        <button type="button" disabled={busy} aria-pressed={manual} onClick={()=>{setError('');setManual(true)}}>파일로 직접 올리기</button>
+      </div>}
+      {manual && file ? <div className="instructions upload-steps">
+        <p>토큰 없이 GitHub 웹에서 새 글을 올릴 수 있습니다.</p>
+        <ol>
+          <li>아래 버튼으로 <b>{file.name}</b> 파일을 내려받으세요.</li>
+          <li>GitHub에 로그인하고 <b>posts</b> 폴더의 업로드 창에 이 파일을 추가하세요.</li>
+          <li>파일 이름을 유지하고 <b>Commit changes</b>를 눌러 저장하세요. 배포 후 글을 확인할 때까지 이 브라우저에 초안이 남습니다.</li>
+        </ol>
+        <button type="button" className="secondary" onClick={file.download}><Download size={16}/>글 파일 내려받기</button>
+      </div> : needKey ? <div className="instructions">
         <p>저장소에 쓰기 권한이 있는 GitHub 계정으로 연결하세요.</p>
         <ol>
           <li><a href={tokenURL} target="_blank" rel="noreferrer">세분화된 토큰 만들기 <ExternalLink size={13}/></a>에서 <b>Only select repositories</b>를 선택한 뒤 <b>latent_space</b>만 지정하세요.</li>
@@ -210,7 +224,8 @@ export function GitDialog({action, title, onAccept, close}: {
       {error && <p className="error" role="alert"><CircleAlert size={16}/>{error}</p>}
       <div className="dialog-actions">
         <button className="secondary" type="button" disabled={busy} onClick={close}>취소</button>
-        <button className={action === 'delete' ? 'danger' : 'primary'} type="submit" disabled={busy}>{busy ? '처리 중…' : name}</button>
+        {manual && file ? <a className="primary" href={github + '/upload/main/posts'} rel="noreferrer" target="_blank">GitHub 업로드 열기 <ExternalLink size={15}/></a>
+          : <button className={action === 'delete' ? 'danger' : 'primary'} type="submit" disabled={busy}>{busy ? '처리 중…' : name}</button>}
       </div>
     </form>
   </Dialog>

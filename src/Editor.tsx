@@ -56,7 +56,10 @@ export default function Editor() {
   const back = source ? postLink(source) : listRoute
 
   useEffect(() => {
-    if (post.id !== route.value) history.replaceState(null,'','#/write/'+post.id)
+    if (post.id !== route.value && setDraft(post.id,post)) {
+      history.replaceState(null,'','#/write/'+post.id)
+      setStatus('saved')
+    }
   },[post.id,route.value])
   function saveDraft(next:Post, manual = false) {
     const ok = setDraft(next.id,next)
@@ -166,6 +169,7 @@ export default function Editor() {
       <button className="icon-btn" title="Markdown 내려받기" aria-label="Markdown 내려받기" onClick={download}><Download size={18}/></button>
       <button className="secondary" onClick={()=>saveDraft(post,true)}>임시 저장</button>
     </div>
-    {publish && <GitDialog title={post.title} action="publish" close={()=>showPublish(false)} onAccept={async key=>updatePost(await savePost(key,post))}/>}
+    {publish && <GitDialog title={post.title} action="publish" file={!post.sha ? {name: post.id + '.md', download} : undefined}
+      close={()=>showPublish(false)} onAccept={async key=>updatePost(await savePost(key,post))}/>}
   </main>
 }

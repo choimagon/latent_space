@@ -1,4 +1,6 @@
 import { test, expect, type Page } from '@playwright/test'
+import { readFile } from 'node:fs/promises'
+import { readPost } from '../scripts/content'
 
 const gitEndpoint = 'https://api.github.com/repos/choimagon/latent_space'
 const button = (p:Page,name:string) => p.getByRole('button',{name,exact:true})
@@ -154,4 +156,25 @@ test('작은 화면에서 달력, 메뉴, 편집기와 공개 저장 창이 화�
     expect(await page.locator('dialog').evaluate(el=>el.scrollWidth - el.clientWidth)).toBeLessThanOrEqual(1)
     await button(page,'취소').click()
   }
+})
+test('예시 복사 후 새로고침해도 독립 초안과 토큰 없는 업로드용 파일이 남는다',async({page})=>{
+  await open(page)
+  await page.locator('a[href="#/post/night-notes"]').first().click()
+  await link(page,'복사해서 쓰기').click()
+  await expect(page.getByLabel('제목',{exact:true})).toHaveValue('하루를 닫는 작은 기록 습관')
+  await page.reload()
+  await expect(page.getByLabel('제목',{exact:true})).toHaveValue('하루를 닫는 작은 기록 습관')
+  await button(page,'GitHub 저장').click()
+  await button(page,'파일로 직접 올리기').click()
+  await expect(page.locator('#credential')).toHaveCount(0)
+  const upload = link(page,'GitHub 업로드 열기')
+  await expect(upload).toHaveAttribute('href','https://github.com/choimagon/latent_space/upload/main/posts')
+  const downloading = page.waitForEvent('download')
+  await button(page,'글 파일 내려받기').click()
+  const file = await downloading
+  const post = readPost(file.suggestedFilename().slice(0,-3),await readFile(await file.path(),'utf8'))
+  expect(post.id).toMatch(/^2026-12-31-/)
+  expect(post.sample).toBe(false)
+  expect(post.cover).toBe('journal')
+  expect(post.body).toContain('세 문장')
 })

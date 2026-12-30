@@ -197,8 +197,10 @@ function Feed() {
 }
 export default function Listing() {
   return <main id="main" className="wrap journal-layout" tabIndex={-1}>
-    <Calendar/>
-    <Categories/>
+    <aside className="rail" aria-label="날짜와 카테고리">
+      <Calendar/>
+      <Categories/>
+    </aside>
     <Feed/>
   </main>
 }

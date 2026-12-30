@@ -40,6 +40,11 @@
 .draft-line .icon-btn:hover {color:#ffb1b6}
 .git-panel {width:min(510px,calc(100% - 32px))}
 .git-panel form {display:flex;flex-direction:column;gap:19px}
+.publish-mode {padding:4px; background:var(--bg); border-radius:10px; display:grid; grid-template-columns:1fr 1fr; gap:4px}
+.publish-mode button {font-size:13.5px; color:var(--muted); padding:10px 0; border-radius:7px; font-weight:570}
+.publish-mode button[aria-pressed=true] {color:var(--accent-light);background:var(--accent-bg)}
+.publish-mode button:hover {color:var(--white)}
+.upload-steps .secondary {margin-top:2px}
 .repo-note {display:flex;align-items:flex-start;gap:10px; background:#b9a5ff10;padding:15px;border-radius:11px;color:var(--accent-light); font-size:14px}
 .repo-note strong {font:680 14px var(--english)}
 .repo-note p {font-size:13px;line-height:1.6;color:var(--body);margin-top:6px;word-break:keep-all}
