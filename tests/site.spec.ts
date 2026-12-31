@@ -15,6 +15,37 @@ const open = async (p:Page) => {
 test.beforeEach(async ({page}) => {
   await page.route('https://api.github.com/**',route=>route.abort())
 })
+test('목록과 카드에서 세로 책갈피를 누르면 같은 표지가 제목 옆에 있는 글이 열린다', async ({page})=>{
+  await open(page)
+  await expect(page.locator('.hero, link[rel="preload"][href*="moon.webp"]')).toHaveCount(0)
+  const logo = page.locator('.brand img')
+  await expect(logo).toHaveAttribute('src', (await page.locator('link[rel="icon"]').getAttribute('href'))!)
+  await button(page,'내 메뉴').click()
+  await expect(page.locator('img[src$="/cat.svg"]')).toHaveCount(1)
+  await button(page,'닫기').click()
+  const entry = page.locator('.entry').filter({has:link(page,'하루를 닫는 작은 기록 습관')})
+  for (const width of [1280, 320]) {
+    await page.setViewportSize({width,height:840})
+    await expect(logo).toBeVisible()
+    for (const view of ['목록형 보기','카드형 보기']) {
+      await button(page,view).click()
+      await entry.scrollIntoViewIfNeeded()
+      const art = await entry.locator('.entry-art').boundingBox()
+      const title = await entry.locator('h3').boundingBox()
+      expect(art!.height).toBeGreaterThan(art!.width * 2)
+      expect(art!.x + art!.width).toBeLessThan(title!.x)
+      await page.mouse.click(art!.x + art!.width/2, art!.y + art!.height/2)
+      const heading = page.locator('.article-heading')
+      await expect(heading.locator('img')).toHaveAttribute('src',/journal\.webp$/)
+      await expect(heading.locator('h1')).toHaveText('하루를 닫는 작은 기록 습관')
+      await link(page,'목록으로').click()
+    }
+  }
+  await link(page,'작은 커밋을 남기는 기준').click()
+  await expect(page.locator('.article-heading h1')).toBeVisible()
+  await expect(page.locator('.article-heading img')).toHaveCount(0)
+})
+
 test('날짜 표시, 같은 날 두 글, 달 전환과 해제',async ({page})=>{
   await open(page)
   const d = day(page,'2026년 12월 20일')

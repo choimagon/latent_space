@@ -1,8 +1,8 @@
 import { useState } from 'react'
 import { ArrowLeft, ArrowUpRight, ChevronLeft, ChevronRight, Link2, PenLine, Trash2 } from 'lucide-react'
-import { categoryLink, github, labelDate, postLink, site, type Post } from './model'
-import { coverURL, useJournal } from './context'
-import { BookmarkButton, Empty, GitDialog, Tags } from './Shared'
+import { github, postLink, site, type Post } from './model'
+import { useJournal } from './context'
+import { ArticleHeading, BookmarkButton, Empty, GitDialog } from './Shared'
 import { deletePost } from './github'
 import { Markdown } from './Markdown'
 import published from 'virtual:posts'
@@ -36,14 +36,7 @@ export default function Reader({post}: {post?:Post}) {
     </div>
     {share && <input className="share-field" readOnly value={share} onFocus={e=>e.target.select()} aria-label="글 링크"/>}
     <article>
-      <div className="entry-meta">
-        <a className="category" href={categoryLink(post.category)}>{post.category}</a><i/>
-        <a href={'#/day/'+post.date}>{labelDate(post.date)}</a>
-        {post.sample && <span className="sample">예시 글</span>}
-      </div>
-      <h1>{post.title}</h1>
-      <Tags post={post}/>
-      {post.cover !== 'none' && <img className="article-art" src={coverURL(post)} alt=""/>}
+      <ArticleHeading post={post}/>
       <Markdown text={post.body}/>
       <div className="article-tools">
         <BookmarkButton post={post} withText/>

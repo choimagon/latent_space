@@ -2,7 +2,6 @@ import { createContext, useContext } from 'react'
 import { isDay, validId, type Post } from './model'
 
 export const assets = import.meta.env.BASE_URL + 'images/'
-export const coverURL = (p: Post) => assets + p.cover + '.webp'
 
 export function getRoute() {
   const [page = '', arg = ''] = location.hash.replace(/^#\/?/, '').split('/')

@@ -2,7 +2,6 @@ import { lazy, Suspense, useCallback, useEffect, useRef, useState } from 'react'
 import { createRoot } from 'react-dom/client'
 import { Check } from 'lucide-react'
 import '@fontsource-variable/pretendard'
-import '@fontsource-variable/newsreader/standard.css'
 import '@fontsource-variable/manrope'
 import './style.css'
 import './journal.css'
@@ -11,7 +10,7 @@ import published from 'virtual:posts'
 import { idFor, newest, today, validId, type Post } from './model'
 import { getRoute, JournalContext, resolvePermalink, type Panel } from './context'
 import { acknowledge, load, recentPosts, setDraft, store } from './storage'
-import { Footer, Header, Hero, Panels } from './Shared'
+import { Footer, Header, Panels } from './Shared'
 import Listing from './Listing'
 import { syncPosts } from './github'
 
@@ -140,7 +139,7 @@ function App() {
     <a href="#main" className="skip" onClick={e=>{e.preventDefault();document.querySelector('main')?.focus()}}>본문으로 건너뛰기</a>
     <Header/>
     <Suspense fallback={<main className="loading" role="status">불러오는 중…</main>}>
-      {reading ? <Reader key={route.value} post={article}/> : writing ? <Editor key={route.value}/> : <><Hero/><Listing/></>}
+      {reading ? <Reader key={route.value} post={article}/> : writing ? <Editor key={route.value}/> : <Listing/>}
     </Suspense>
     {!writing && <Footer/>}
     <Panels panel={panel}/>

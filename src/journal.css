@@ -22,7 +22,6 @@
 .weekday { color:var(--muted); font-size:12px; font-weight:480; line-height:27px; margin-bottom:5px }
 .day {position:relative; display:grid; place-items:center; height:36px; font:510 13px/1 var(--english); color:#cbccda }
 .day span[aria-hidden] { position:relative; display:grid; place-items:center; width:29px; height:29px; border-radius:50%; border:1px solid transparent; transition:background-color .15s }
-.sr-only {position:absolute; width:1px; height:1px; clip-path:inset(50%); overflow:hidden; white-space:nowrap}
 .day.has-post {color:var(--white); font-weight:650}
 .day.outside {color:#83869d}
 .day[aria-current] span {color:var(--accent-light); border-color:var(--accent)}
@@ -63,38 +62,61 @@
 .sort-menu button {width:100%; padding:10px 9px; justify-content:space-between; border-radius:7px }
 .sort-menu button:hover {background-color:var(--hover)}
 .sort-menu button[aria-pressed=true] {color:var(--accent)}
-.entry { position:relative; display:flex;align-items:center; gap:clamp(25px,2.5vw,42px); padding:26px 0; border-bottom:1px solid var(--line) }
+/* The same crop and swallowtail are used in the list, reader and cover picker. */
+.entry-art {
+  display:block; flex:none; align-self:flex-start; aspect-ratio:3/7;
+  padding:1px; border-radius:5px 5px 0 0; background:#ffffff24;
+  clip-path:polygon(0 0,100% 0,100% 100%,50% 87%,0 100%);
+  pointer-events:none;
+}
+.article-art {width:100%; height:100%; object-position:var(--focus) center; clip-path:inherit; border-radius:inherit; transition:filter .2s}
+[data-cover="journal"] {--focus:13%}
+[data-cover="latent"] {--focus:61%}
+[data-cover="peaks"] {--focus:82%}
+[data-cover="library"] {--focus:80%}
+[data-cover="moon"] {--focus:73.6%}
+
+.entry {position:relative; display:flex; align-items:center; gap:24px; padding:20px 0; border-bottom:1px solid var(--line)}
+.list-view .entries {--cover-width:60px}
+.list-view .entries:has(.entry-art) .entry {display:grid; grid-template-columns:var(--cover-width) minmax(0,1fr)}
+.list-view .entry-art {width:var(--cover-width)}
+.list-view .entry-copy {grid-column:2}
 .entry-copy {flex:1; min-width:0}
-.entry-meta { display:flex; align-items:center; gap:11px; font-size:13px; color:var(--muted);font-weight:450; min-height:19px; line-height:1.45 }
-.entry-meta i {width:3px;height:3px; border-radius:50%; background:#636476; flex-shrink:0}
-.entry-meta time {font-family:var(--english); font-size:12.5px; letter-spacing:.015em; font-weight:500; white-space:nowrap}
-.category {color:var(--accent); font-size:13.5px; font-weight:600;overflow-wrap:anywhere}
-.entry-meta a:hover, .tags a:hover, .archive a:hover {color:var(--accent-light)}
-.entry h3 {font-size:clamp(21px,1.65vw,24px); font-weight:670; letter-spacing:-.03em; line-height:1.4; margin:7px 0 7px; overflow-wrap:anywhere; word-break:keep-all}
+.entry-title {display:flex; align-items:flex-start; justify-content:space-between; gap:10px}
+.entry h3 {font-size:clamp(21px,1.65vw,24px); font-weight:670; letter-spacing:-.03em; line-height:1.4; overflow-wrap:anywhere; word-break:keep-all}
 .entry h3 a {display:-webkit-box; -webkit-line-clamp:2; -webkit-box-orient:vertical; overflow:hidden}
 .entry h3 a::after {content:"";position:absolute;inset:0;z-index:1}
-.entry-meta a,.entry-foot .bookmark, .entry .tags a, .entry-art {position:relative; z-index:2}
-.entry:has(h3 a:hover, .entry-art:hover) h3 a {color:#cfc4ff}
-.entry p { font-size:15px;font-weight:410; line-height:1.68; color:var(--soft); letter-spacing:-.012em; word-break:keep-all;overflow-wrap:anywhere; display:-webkit-box; -webkit-line-clamp:2; -webkit-box-orient:vertical; overflow:hidden}
-.entry-foot {display:flex; align-items:center; justify-content:space-between; gap:8px; margin-top:14px; min-height:21px}
-.tags {display:flex;flex-wrap:wrap; align-items:center;gap:7px 13px; font-size:13px; color:var(--muted); font-weight:470}
-.tags a {overflow-wrap:anywhere}
-.entry .tags { flex-wrap:nowrap; min-width:0; overflow:hidden; white-space:nowrap; line-height:20px }
-.entry-foot .bookmark {width:28px; height:28px; margin:-4px -4px -4px 0; color:#8c8fa2}
+.entry-meta a, .entry-title .bookmark, .entry .tags a {position:relative; z-index:2}
+.entry-title .bookmark {margin-right:-7px}
 .bookmark[aria-pressed=true], .bookmark:hover {color:var(--accent)}
-.entry-art { width:clamp(174px,27%,224px); aspect-ratio:1.48; flex:none; overflow:hidden; background:#141620; border-radius:11px }
-.entry-art::after { content:"";position:absolute; inset:0; pointer-events:none; border-radius:inherit; box-shadow:inset 0 0 0 1px #f3f5ff0c }
-.entry-art img {width:100%;height:100%;transition:transform .45s cubic-bezier(.2,.62,.33,1)}
-.entry:has(h3 a:hover, .entry-art:hover) img {transform:scale(1.045)}
+.entry:has(h3 a:hover) h3 a {color:var(--accent-light)}
+.entry:has(h3 a:hover) img {filter:brightness(1.12)}
+.entry p {
+  margin-top:8px; font-size:15px; font-weight:410; line-height:1.68; color:var(--soft);
+  letter-spacing:-.012em; word-break:keep-all; overflow-wrap:anywhere;
+  display:-webkit-box; -webkit-line-clamp:2; -webkit-box-orient:vertical; overflow:hidden;
+}
+.entry-foot {display:flex; flex-wrap:wrap; align-items:center; gap:7px 18px; margin-top:15px}
+.entry-meta {display:flex; align-items:center; gap:10px; font-size:13px; color:var(--muted); font-weight:450; min-height:19px; line-height:1.45}
+.entry-meta i {width:3px; height:3px; border-radius:50%; background:#636476; flex-shrink:0}
+.entry-meta time {font-family:var(--english); font-size:12.5px; letter-spacing:.015em; font-weight:500; white-space:nowrap}
+.category {color:var(--accent); font-size:13.5px; font-weight:600; overflow-wrap:anywhere}
+.entry-meta a:hover, .tags a:hover, .archive a:hover {color:var(--accent-light)}
+.tags {display:flex; flex-wrap:wrap; align-items:center; gap:7px 12px; font-size:13px; color:var(--muted); font-weight:470}
+.tags a {overflow-wrap:anywhere}
 .more {display:flex; margin:28px auto 0; min-width:136px}
-.tile-view .entries {display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:28px 22px;padding:25px 0}
-.tile-view .entry {flex-direction:column-reverse;align-items:stretch;gap:17px;padding:0 0 22px}
-.tile-view .entry-art {width:100%; aspect-ratio:1.8}
-.tile-view .entry h3 {font-size:20px}
-.tile-view .entry-copy {display:flex;flex-direction:column}
-.tile-view .entry p {margin-bottom:14px}
-.tile-view .no-art p {-webkit-line-clamp:6}
-.tile-view .entry-foot {margin-top:auto}
+.tile-view .entries {
+  display:grid; grid-template-columns:repeat(auto-fill,minmax(min(100%,300px),1fr));
+  gap:18px; padding-top:23px;
+}
+.tile-view .entry {align-items:flex-start; gap:17px; padding:19px; border:1px solid var(--line); border-radius:13px; background:var(--surface)}
+.tile-view .entry:has(h3 a:hover) {border-color:var(--bolder)}
+.tile-view .entry-art {width:46px; margin-top:-19px; border-radius:0}
+.tile-view .entry-copy {display:flex; flex-direction:column; align-self:stretch}
+.tile-view .entry h3 {font-size:18px}
+.tile-view .entry p {font-size:14px; margin-bottom:16px}
+.tile-view .entry-foot {margin-top:auto; gap:8px 16px}
+.tile-view .entry-title .bookmark {margin-top:-4px}
 .archive section {padding-block:28px 6px}
 .archive h3 {display:flex; align-items:center; gap:10px; font:670 18px var(--english); margin-bottom:12px}
 .archive h3 small {font-size:13px; color:var(--muted)}
@@ -117,7 +139,7 @@
   .day {height:34px}
   .day span[aria-hidden] {width:27px; height:27px}
   .entry {gap:22px}
-  .entry-art {width:28%; min-width:142px;aspect-ratio:1.32}
+  .list-view .entries {--cover-width:54px}
   .entry p {font-size:14.5px}
   .entry-foot {margin-top:12px}
   .entry h3 {font-size:20px}
@@ -127,11 +149,8 @@
   .calendar {padding-inline:9px}
   .month-actions {margin-inline:7px 0}
   .entry {gap:17px}
-  .entry-art {min-width:122px; aspect-ratio:1.14}
   .feed-bar h2 {font-size:21px}
   .day-feed .view-toggle {display:none}
-  .tile-view .entries {gap:20px 14px}
-  .tile-view .entry h3 {font-size:18px}
 }
 @media(max-width:760px) {
   .rail {display:contents}
@@ -148,11 +167,12 @@
   .feed-bar h2 {font-size:21px;gap:8px}
   .feed-bar h2 span {font-size:15px}
   .feed-tools {gap:3px}
-  .entry {padding-block:21px;gap:20px}
-  .entry-art {min-width:0;width:29%;aspect-ratio:1.3}
-  .entry h3 {font-size:19.5px; margin:6px 0}
+  .entry {padding-block:19px;gap:20px}
+  .list-view .entries {--cover-width:51px}
+  .entry h3 {font-size:19.5px}
   .entry p {font-size:14px}
-  .entry-foot {margin-top:10px}
+  .entry-foot {margin-top:10px;gap:6px 15px}
+  .entry-title .bookmark {margin-top:-3px}
   .entry-meta {gap:8px}
   .category {font-size:13px}
   .entry-meta time,.tags {font-size:12px}
@@ -171,34 +191,29 @@
 }
 @media(max-width:510px) {
   .categories {gap:6px}
-  .categories a {padding-inline:clamp(9px,2.7vw,13px)}
+  .categories a {padding-inline:clamp(6px,5vw - 9px,13px)}
   .categories a span {display:none}
-  .entry {gap:14px;align-items:flex-start}
-  .entry-art {margin-top:6px;border-radius:8px;width:28%; aspect-ratio:1.02}
+  .entry {gap:15px}
+  .list-view .entries {--cover-width:48px}
+  .tile-view .entries {gap:14px;padding-top:18px}
+  .tile-view .entry {gap:14px;padding:16px}
+  .tile-view .entry-art {margin-top:-16px;width:40px}
+  .entry-title {gap:6px}
   .entry h3 {font-size:18px; letter-spacing:-.024em}
-  .entry p {font-size:13.5px;line-height:1.58}
-  .entry-foot {margin-top:12px}
-  .list-view .entry-foot {width:calc((100% + 14px) / .72)}
-  .list-view .no-art .entry-foot {width:100%}
+  .entry p {font-size:13.5px;line-height:1.58;margin-top:5px}
+  .entry-foot {gap:5px 12px}
   .feed-tools i {margin:0 7px}
   .sort button {font-size:13px;gap:4px}
-  .tags {gap:10px}
+  .tags {gap:5px 9px}
   .daily-write {font-size:12px;margin-right:5px}
   .day-feed .feed-bar h2 {font-size:18px;gap:5px}
   .day-feed .feed-bar {gap:5px}
-  .tile-view .entry-art {margin:0;aspect-ratio:1.4}
-  .tile-view .entry {gap:10px}
-  .tile-view .entry h3 {font-size:16px}
-  .tile-view .entry p {font-size:13px}
-  .tile-view .entry-meta time {font-size:10.5px}
-  .tile-view .tags a:not(:first-child) {display:none}
-  .tile-view .entry-meta {gap:5px}
 }
 @media(max-width:380px) {
   .feed-tools .sort>button>span,.feed-tools .sort>button>svg:last-child {display:none}
   .feed-tools .sort-small {display:inline}
   .day-feed .daily-write svg {display:none}
   .day-feed .feed-bar h2 {font-size:16px}
-  .entry-art {margin-top:13px}
-  .tile-view .entry-meta time {letter-spacing:-.03em}
+  .list-view .entries {--cover-width:43px}
+  .entry {gap:13px}
 }

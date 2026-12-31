@@ -4,7 +4,7 @@ import {
   FilePenLine, FileText, FlaskConical, KeyRound, Link2Off, Menu, PenLine,
   Search, Trash2, X, Globe2, ExternalLink, BookOpen, LockKeyhole, RefreshCw,
 } from 'lucide-react'
-import { github, postLink, repo, searchPosts, shortDate, type Post, tagLink } from './model'
+import { categoryLink, github, isDay, labelDate, postLink, repo, searchPosts, shortDate, type Cover, type Post, tagLink } from './model'
 import { connect, tokenURL, tokenHelp } from './github'
 import { assets, useJournal, type Panel } from './context'
 import { getDrafts, setDraft } from './storage'
@@ -47,27 +47,17 @@ export function Header() {
   return <header className="topbar">
     <div className="wrap topbar-inner">
       <button className="icon-btn menu-btn" aria-label="메뉴" onClick={() => open('mobile')}><Menu size={22}/></button>
-      <a href="#/" className="brand"><img src={assets + 'mark.svg'} width="33" height="33" alt=""/>Latent Space</a>
+      <a href="#/" className="brand"><img src={assets + 'mark.svg'} width="32" height="32" alt=""/>Latent Space</a>
       <Navigation/>
       <div className="topbar-actions">
         <button className="icon-btn search-trigger" onClick={() => open('search')} title="검색 (⌘/Ctrl + K)" aria-label="글 검색"><Search size={21}/></button>
-        {route.page !== 'write' && <button className="primary write-trigger" onClick={() => write()}><PenLine size={16}/><span>글쓰기</span></button>}
+        {route.page !== 'write' && <button className="primary write-trigger" aria-label="글쓰기" onClick={() => write()}><PenLine size={16}/><span>글쓰기</span></button>}
         <button className={'avatar' + (token ? ' connected' : '')} title="내 메뉴" aria-label="내 메뉴" onClick={() => open('profile')}>
-          <img src={assets + 'cat.svg'} width="35" height="35" alt=""/>
+          <img src={assets + 'cat.svg'} width="30" height="30" alt=""/>
         </button>
       </div>
     </div>
   </header>
-}
-
-export function Hero() {
-  return <section className="hero" aria-label="블로그 소개">
-    <div className="hero-image"/>
-    <div className="wrap hero-inner">
-      <h1>Latent Space</h1>
-      <p>하루의 끝에 남기는 생각과 배움의 기록.</p>
-    </div>
-  </section>
 }
 
 export function Footer() {
@@ -85,12 +75,40 @@ export function BookmarkButton({post, withText = false}: {post: Post, withText?:
   const label = selected ? '북마크 해제' : '북마크 추가'
   return <button className={'bookmark ' + (withText ? 'secondary' : 'icon-btn')} aria-pressed={selected} title={label} aria-label={label}
     onClick={() => toggleBookmark(post.id)}>
-    <Bookmark size={17} fill={selected ? 'currentColor' : 'none'}/>{withText && '북마크'}
+    <Bookmark size={18} fill={selected ? 'currentColor' : 'none'}/>{withText && '북마크'}
   </button>
 }
 export function Tags({post}: {post: Post}) {
+  if (!post.tags.length) return null
   return <div className="tags">{post.tags.map(t => <a href={tagLink(t)} key={t}>#{t}</a>)}</div>
 }
+
+export function CoverArt({cover, lazy = false}: {cover: Cover, lazy?: boolean}) {
+  if (cover === 'none') return null
+  return <span className="entry-art" data-cover={cover} aria-hidden="true">
+    <img className="article-art" src={assets + cover + '.webp'} alt="" loading={lazy ? 'lazy' : 'eager'}/>
+  </span>
+}
+
+export function ArticleHeading({post, preview = false}: {post: Post, preview?: boolean}) {
+  return <header className="article-heading">
+    <CoverArt cover={post.cover}/>
+    <div>
+      <h1>{post.title || '제목 없는 글'}</h1>
+      <div className="entry-meta">
+        {preview ? <span className="category">{post.category}</span>
+          : <a className="category" href={categoryLink(post.category)}>{post.category}</a>}
+        {isDay(post.date) && <>
+          <i/>
+          {preview ? labelDate(post.date) : <a href={'#/day/'+post.date}>{labelDate(post.date)}</a>}
+        </>}
+        {post.sample && <span className="sample">예시 글</span>}
+      </div>
+      <Tags post={post}/>
+    </div>
+  </header>
+}
+
 export function Empty({icon = <BookOpen size={30}/>, title, children}: {icon?:ReactNode, title:string, children?:ReactNode}) {
   return <div className="empty">{icon}<h3>{title}</h3>{children}</div>
 }
@@ -126,7 +144,6 @@ function ProfilePanel({mobile}: {mobile:boolean}) {
   return <Dialog title={mobile ? '메뉴' : '내 메뉴'} close={() => open(null)} className="profile-panel">
     {mobile && <Navigation onClick={() => open(null)}/>}
     <div className="profile-line">
-      <img src={assets+'cat.svg'} width="43" height="43" alt=""/>
       <div><strong>choimagon</strong><small>{token ? 'GitHub 연결됨' : 'Latent Space'}</small></div>
       <a href={github} aria-label="GitHub 저장소" target="_blank" rel="noreferrer" className="icon-btn"><ArrowUpRight size={19}/></a>
     </div>

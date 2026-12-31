@@ -3,14 +3,14 @@ import {
   ArrowLeft, Bold, CalendarDays, Check, Code2, Download, Eye, FilePenLine, Heading2,
   ImagePlus, Italic, Link2, List, Minus, PenLine, Quote, UploadCloud, X,
 } from 'lucide-react'
-import { assets, coverURL, useJournal } from './context'
+import { useJournal } from './context'
 import {
-  categories, covers, emptyPost, idFor, isDay, labelDate, normalizeTags, postLink, serialize, today, validatePost,
+  categories, covers, emptyPost, idFor, isDay, normalizeTags, postLink, serialize, today, validatePost,
   type Cover, type Post,
 } from './model'
 import { getDraft, setDraft } from './storage'
 import { savePost } from './github'
-import { GitDialog, Tags } from './Shared'
+import { ArticleHeading, CoverArt, GitDialog } from './Shared'
 import { Markdown } from './Markdown'
 
 const tools = [
@@ -26,11 +26,11 @@ const tools = [
 ]
 
 function CoverSelector({post, change}: {post:Post, change:(key:Cover)=>void}) {
-  return <div className="cover-selector">
-    <span>표지</span>
-    {Object.entries(covers).map(([key,label]) => <button key={key} title={label} aria-label={label}
-      aria-pressed={post.cover === key} onClick={() => change(key as Cover)}>
-      {key === 'none' ? <X size={18}/> : <img src={assets + key + '.webp'} alt=""/>}
+  return <div className="cover-selector" role="group" aria-labelledby="cover-label">
+    <span id="cover-label">표지</span>
+    {(Object.keys(covers) as Cover[]).map(key => <button key={key} title={covers[key]} aria-label={covers[key]}
+      aria-pressed={post.cover === key} onClick={() => change(key)}>
+      {key === 'none' ? <X size={18}/> : <CoverArt cover={key}/>}
       {post.cover === key && key!=='none' && <Check size={16}/>}
     </button>)}
   </div>
@@ -127,6 +127,7 @@ export default function Editor() {
     location.hash = '#/write/'+next.id
   }
   return <main className="editor narrow" id="main" tabIndex={-1}>
+    {!preview && <h1 className="sr-only">{post.sha ? '글 수정' : '글쓰기'}</h1>}
     <header className="editor-head">
       <a className="back" href={back}><ArrowLeft size={17}/>나가기</a>
       <div>
@@ -142,10 +143,7 @@ export default function Editor() {
     {error && <p className="error" role="alert">{error}</p>}
     {status === 'failed' && <p className="error" role="alert">자동 저장 실패. 글을 잃지 않도록 Markdown 파일을 내려받으세요.</p>}
     {preview ? <article className="reader preview">
-      <div className="entry-meta"><span className="category">{post.category}</span><i/>{isDay(post.date) && labelDate(post.date)}</div>
-      <h1>{post.title || '제목 없는 글'}</h1>
-      <Tags post={post}/>
-      {post.cover !== 'none' && <img className="article-art" src={coverURL(post)} alt=""/>}
+      <ArticleHeading post={post} preview/>
       <Markdown text={post.body || '아직 작성한 내용이 없어요.'}/>
     </article> : <>
       <div className="editor-meta">

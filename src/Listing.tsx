@@ -7,8 +7,8 @@ import {
   categories, categoryLink, changeMonth, counts, days, excerpt, isDay, labelDate, monthCells,
   postLink, shortDate, tagLink, type Post,
 } from './model'
-import { coverURL, useJournal } from './context'
-import { BookmarkButton, Empty, Tags } from './Shared'
+import { useJournal } from './context'
+import { BookmarkButton, CoverArt, Empty, Tags } from './Shared'
 import { load, store } from './storage'
 
 function Calendar() {
@@ -93,20 +93,23 @@ function Categories() {
 
 function Entries({list}: {list: Post[]}) {
   return <div className="entries">{list.map((post,i) =>
-    <article className={'entry' + (post.cover === 'none' ? ' no-art' : '')} key={post.id}>
+    <article className="entry" key={post.id}>
+      <CoverArt cover={post.cover} lazy={i >= 3}/>
       <div className="entry-copy">
-        <div className="entry-meta">
-          <a className="category" href={categoryLink(post.category)}>{post.category}</a>
-          <i/>
-          <a href={'#/day/'+post.date}><time dateTime={post.date}>{shortDate(post.date)}</time></a>
+        <div className="entry-title">
+          <h3><a href={postLink(post)}>{post.title}</a></h3>
+          <BookmarkButton post={post}/>
         </div>
-        <h3><a href={postLink(post)}>{post.title}</a></h3>
         <p>{excerpt(post)}</p>
-        <div className="entry-foot"><Tags post={post}/><BookmarkButton post={post}/></div>
+        <div className="entry-foot">
+          <div className="entry-meta">
+            <a className="category" href={categoryLink(post.category)}>{post.category}</a>
+            <i/>
+            <a href={'#/day/'+post.date}><time dateTime={post.date}>{shortDate(post.date)}</time></a>
+          </div>
+          <Tags post={post}/>
+        </div>
       </div>
-      {post.cover !== 'none' && <a className="entry-art" href={postLink(post)} aria-hidden="true" tabIndex={-1}>
-        <img src={coverURL(post)} alt="" loading={i < 3 ? 'eager' : 'lazy'}/>
-      </a>}
     </article>
   )}</div>
 }
@@ -219,6 +222,7 @@ function Feed() {
 }
 export default function Listing() {
   return <main id="main" className="wrap journal-layout" tabIndex={-1}>
+    <h1 className="sr-only">Latent Space</h1>
     <aside className="rail" aria-label="날짜와 카테고리">
       <Calendar/>
       <Categories/>
