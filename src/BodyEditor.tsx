@@ -5,6 +5,7 @@ import {defaultKeymap, history, historyField, historyKeymap} from '@codemirror/c
 import {Bold, Code2, Heading2, Image, ImagePlus, Italic, Link2, List, Minus, Quote, Sigma} from 'lucide-react'
 import {draggedPhotos, liveMarkdown} from './live'
 import {acceptedPhotos, stagePhotos, tidyPhotos} from './photos'
+import {parseBody} from './markup'
 
 const tools = [
   {icon: Heading2, label: '소제목', pre:'## ', text:'소제목', block:true},
@@ -65,6 +66,23 @@ const editable = (disabled:boolean)=>[
   EditorView.contentAttributes.of({'aria-label':'본문','aria-multiline':'true','aria-disabled':String(disabled),class:'editor-body'}),
 ]
 
+// On narrow screens a photo's URL wraps onto a separate visual line.
+// Enter from its description should not split the attachment in two.
+function finishPhoto(view:EditorView) {
+  const {doc,selection,readOnly} = view.state
+  const {head,empty} = selection.main
+  if (readOnly || view.composing || !empty) return false
+  const line = doc.lineAt(head)
+  if (head === line.from || !line.text.startsWith('![')) return false
+  const photo = parseBody(doc.toString()).children.some(block=>block.type === 'paragraph' &&
+    block.children.some(node=>node.type === 'image' && node.position?.start.offset === line.from && node.position.end.offset === line.to))
+  if (!photo) return false
+  const blank = line.number < doc.lines && !doc.line(line.number+1).length
+  view.dispatch({changes:blank ? undefined : {from:line.to,insert:'\n'},
+    selection:{anchor:line.to+1},scrollIntoView:true,userEvent:blank ? 'select' : 'input.type'})
+  return true
+}
+
 function place(view:EditorView, text:string, from:number, to:number, drop:boolean, move?:{from:number,text:string}) {
   let doc = view.state.doc
   let remove = ChangeSet.empty(doc.length)
@@ -124,7 +142,7 @@ export function BodyEditor(props:Props) {
     }
     const extensions:Extension = [
       permissions.of(editable(current.current.disabled)),EditorView.lineWrapping, EditorState.tabSize.of(2),
-      history(),keymap.of([...historyKeymap,...defaultKeymap]),dropCursor(),liveMarkdown,
+      history(),keymap.of([{key:'Enter',run:finishPhoto},...historyKeymap,...defaultKeymap]),dropCursor(),liveMarkdown,
       placeholder('글을 쓰거나 사진을 끌어 놓으세요. 붙여넣기도 가능해요.'),
       EditorView.domEventHandlers({
         paste(event) {
