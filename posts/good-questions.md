@@ -1,7 +1,7 @@
 ---
 title: "다 읽지 못한 책도 기록하기"
 date: "2026-12-08"
-category: "독서"
+category: "생각"
 tags: ["독서노트","질문"]
 cover: "none"
 created: "2026-12-08T21:10:00+09:00"

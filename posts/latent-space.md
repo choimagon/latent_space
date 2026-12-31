@@ -1,7 +1,7 @@
 ---
 title: "잠재 공간은 어떤 모양일까?"
 date: "2026-12-28"
-category: "공부"
+category: "기술"
 tags: ["딥러닝","잠재공간","시각화"]
 cover: "latent"
 created: "2026-12-28T21:10:00+09:00"

@@ -1,7 +1,7 @@
 ---
 title: "작은 도구를 만들 때 먼저 정하는 것"
 date: "2026-12-03"
-category: "개발"
+category: "기술"
 tags: ["개발노트","습관"]
 cover: "none"
 created: "2026-12-03T21:10:00+09:00"

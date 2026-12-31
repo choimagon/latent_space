@@ -1,13 +1,16 @@
 import { createContext, useContext } from 'react'
-import { isDay, validId, type Post } from './model'
+import { categoryOf, isDay, validId, type Post } from './model'
 
 export const assets = import.meta.env.BASE_URL + 'images/'
 
-export function getRoute() {
-  const [page = '', arg = ''] = location.hash.replace(/^#\/?/, '').split('/')
+export function getRoute(hash = location.hash) {
+  const [path = '', arg = ''] = hash.replace(/^#\/?/, '').split('/')
+  const fromDraft = path === 'draft'
+  const page = fromDraft ? 'write' : path
   let value = ''
   try { value = decodeURIComponent(arg) } catch { /* Unknown route. */ }
-  return {page, value, selected:page === 'day' && isDay(value) ? value : ''}
+  if (page === 'category') value = categoryOf(value)
+  return {page, value, fromDraft, selected:page === 'day' && isDay(value) ? value : ''}
 }
 export function resolvePermalink() {
   const path = location.pathname.slice(import.meta.env.BASE_URL.length)
@@ -26,7 +29,9 @@ export interface Journal {
   bookmarks: string[]
   showSamples: boolean
   token: string
-  setToken: (token: string) => void
+  remembered: boolean
+  restoring: boolean
+  setToken: (token: string, keep?: boolean) => Promise<boolean>
   toggleSamples: () => void
   toggleBookmark: (id: string) => void
   write: (day?: string) => void

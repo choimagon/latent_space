@@ -12,7 +12,7 @@ export default function Reader({post}: {post?:Post}) {
   const [deleting,setDeleting] = useState(false)
   const [share,setShare] = useState('')
   if (!post) return <main id="main" className="narrow reader" tabIndex={-1}>
-    <Empty title="글을 찾을 수 없어요"><p>방금 저장한 글이라면 GitHub에서 불러와 보세요.</p>
+    <Empty heading="h1" title="글을 찾을 수 없어요"><p>방금 저장한 글이라면 GitHub에서 불러와 보세요.</p>
       <button className="secondary" disabled={refreshing} onClick={refresh}>{refreshing ? '불러오는 중…' : 'GitHub에서 최신 글 불러오기'}</button>
       <a className="text-link" href="#/">홈으로</a>
     </Empty>

@@ -2,9 +2,9 @@
 .panel {
   width:min(calc(100% - 32px), 480px); max-width:none; max-height:88svh;
   padding:26px; border-radius:18px; border:1px solid var(--bolder);
-  background-color:#171820; color:var(--white); box-shadow:0 24px 90px #0008;
+  background-color:var(--surface); color:var(--white); box-shadow:0 24px 90px #0008;
 }
-.panel::backdrop { background-color:#04050bbd; backdrop-filter:blur(5px) }
+.panel::backdrop { background-color:#030807bf; backdrop-filter:blur(5px) }
 .panel-heading {display:flex;align-items:center;justify-content:space-between;margin-bottom:20px}
 .panel-heading h2 {font-size:20px;font-weight:680;letter-spacing:-.03em}
 .panel-heading .icon-btn {margin:-5px -6px -5px 0}
@@ -24,7 +24,8 @@
 .profile-panel nav {height:44px; justify-content:space-between; gap:0; margin-top:-9px; margin-bottom:21px; border-bottom:1px solid var(--line)}
 .profile-line {display:flex; align-items:center; gap:13px; padding-bottom:20px; border-bottom:1px solid var(--line)}
 .profile-line div {display:grid;gap:3px}
-.profile-line strong {font:700 16px var(--english)}
+.profile-line strong {display:flex; gap:6px; align-items:center; font:700 16px var(--english)}
+.profile-line strong svg {color:var(--accent)}
 .profile-line small {font-size:13px;color:var(--muted)}
 .profile-line a {margin-left:auto}
 .options {margin:9px -9px -10px}
@@ -45,7 +46,7 @@
 .publish-mode button[aria-pressed=true] {color:var(--accent-light);background:var(--accent-bg)}
 .publish-mode button:hover {color:var(--white)}
 .upload-steps .secondary {margin-top:2px}
-.repo-note {display:flex;align-items:flex-start;gap:10px; background:#b9a5ff10;padding:15px;border-radius:11px;color:var(--accent-light); font-size:14px}
+.repo-note {display:flex;align-items:flex-start;gap:10px; background:var(--accent-faint);padding:15px;border-radius:11px;color:var(--accent-light); font-size:14px}
 .repo-note strong {font:680 14px var(--english)}
 .repo-note p {font-size:13px;line-height:1.6;color:var(--body);margin-top:6px;word-break:keep-all}
 .git-title {overflow-wrap:anywhere;font-size:17px}
@@ -54,7 +55,10 @@
 .instructions li+li {margin-top:7px}
 .instructions b, .instructions label {color:var(--white);font-weight:620}
 .instructions a,.callout button {color:var(--accent);text-decoration:underline;text-underline-offset:3px}
-.instructions input, .share-field {width:100%;border-radius:9px; font-size:16px; padding:10px 12px; border:1px solid var(--bolder); background:var(--bg);margin:6px 0}
+.instructions input[type=password], .share-field {width:100%;border-radius:9px; font-size:16px; padding:10px 12px; border:1px solid var(--bolder); background:var(--bg);margin:6px 0}
+.instructions .remember {display:flex;align-items:center;gap:8px;font-size:14px;font-weight:510;margin:6px 0;cursor:pointer}
+.remember input {width:16px;height:16px;margin:0;accent-color:var(--accent);cursor:pointer}
+.remember input:focus-visible {outline:2px solid var(--accent);outline-offset:3px}
 .instructions small, .connected-note {display:flex; align-items:center;gap:6px; color:var(--soft);font-size:12.5px}
 .instructions small a {white-space:nowrap}
 .connected-note {color:#a8dbb7;font-size:14px}
@@ -62,7 +66,7 @@
 .error {display:flex; align-items:flex-start;gap:8px; color:#ffacbc; font-size:14px;line-height:1.5;word-break:keep-all}
 .error svg {margin-top:2px}
 .dialog-actions {display:flex; align-items:center; justify-content:flex-end; gap:9px; margin-top:3px}
-.toast { position:fixed; bottom:30px;left:50%;translate:-50% 0; display:flex; gap:9px; align-items:center; justify-content:center; background-color:#2a2b38; padding:14px 18px; border:1px solid #42445a; border-radius:12px; color:#f3f1fc; font-size:14px; font-weight:480; width:max-content; max-width:calc(100% - 32px);box-shadow:0 8px 32px #0006;z-index:10; line-height:1.55;word-break:keep-all}
+.toast { pointer-events:none; position:fixed; bottom:30px;left:50%;translate:-50% 0; display:flex; gap:9px; align-items:center; justify-content:center; background-color:var(--hover); padding:14px 18px; border:1px solid var(--bolder); border-radius:12px; color:var(--white); font-size:14px; font-weight:480; width:max-content; max-width:calc(100% - 32px);box-shadow:0 8px 32px #0006;z-index:10; line-height:1.55;word-break:keep-all}
 .toast svg {color:var(--accent)}
 
 /* Article */
@@ -80,7 +84,7 @@
 .sample {font-size:12px;color:var(--soft); background-color:var(--hover);border-radius:6px;padding:3px 7px}
 .reader h1 {font-size:clamp(30px, 3.2vw, 43px);line-height:1.35; font-weight:710; letter-spacing:-.035em;word-break:keep-all;overflow-wrap:anywhere}
 .reader .tags {margin-top:14px; font-size:14px}
-.prose {color:#d3d4df; margin-top:36px; font-size:18px; line-height:1.92; font-weight:400; word-break:keep-all; overflow-wrap:anywhere; letter-spacing:-.009em}
+.prose {color:#d6dddc; margin-top:36px; font-size:18px; line-height:1.92; font-weight:400; word-break:keep-all; overflow-wrap:anywhere; letter-spacing:-.009em}
 .prose>*+* {margin-top:1.25em}
 .prose :is(h1,h2,h3,h4,h5,h6) {margin:2em 0 .8em; font-weight:670;line-height:1.48; color:var(--white); letter-spacing:-.025em }
 .prose h1 {font-size:1.7em}
@@ -89,14 +93,14 @@
 .prose :is(ul,ol) {padding-left:1.5em}
 .prose li+li {margin-top:.4em}
 .prose li::marker {color:var(--accent)}
-.prose blockquote { margin:1.7em 0; padding:13px 22px; color:var(--accent-light); border-left:3px solid var(--accent);background-color:#b9a5ff0a; border-radius:0 9px 9px 0}
+.prose blockquote { margin:1.7em 0; padding:13px 22px; color:var(--accent-light); border-left:3px solid var(--accent);background-color:var(--accent-faint); border-radius:0 9px 9px 0}
 .prose blockquote p+p {margin-top:1em}
 .prose a {color:var(--accent-light);text-decoration:underline;text-underline-offset:4px}
 .prose strong {color:var(--white); font-weight:670}
 .prose em {font-synthesis:style}
 .prose hr {border:none; border-top:1px solid var(--bolder); margin:2.6em 0}
 .prose img {max-width:100%;height:auto;margin:1.5em auto; border-radius:9px}
-.prose pre {font:14.5px/1.8 ui-monospace,Menlo,monospace;color:#dbdaf6; background-color:#161722; padding:20px; border:1px solid var(--line); border-radius:11px; overflow-x:auto}
+.prose pre {font:14.5px/1.8 ui-monospace,Menlo,monospace;color:#e1edeb; background-color:var(--surface); padding:20px; border:1px solid var(--line); border-radius:11px; overflow-x:auto}
 .prose :not(pre)>code {font-size:.87em; padding:.15em .4em; border-radius:5px;color:var(--accent-light);background:var(--accent-bg)}
 .prose .table-wrap {overflow-x:auto}
 .prose table {border-collapse:collapse; width:100%;font-size:.9em}
@@ -115,13 +119,17 @@
 .editor-head>div {gap:10px}
 .editor-head .text-link {margin-right:6px;color:var(--soft)}
 .editor-head .text-link:hover {color:var(--white)}
+.editor-fields {display:flex; flex-direction:column; flex:1; min-width:0; border:0; padding:0; margin:0}
 .editor-meta, .editor-meta label {display:flex; align-items:center; gap:20px;font-size:14px; color:var(--muted)}
 .editor-meta label {gap:8px}
-.editor-meta input {background-color:var(--surface); color:var(--body);padding:7px 10px; border-radius:7px; border:1px solid var(--line);font-size:14px; min-height:34px; cursor:text}
-.editor-meta input:not([type]) {width:128px}
-.editor-meta input:focus {border-color:var(--accent)}
+.editor-meta :is(input,select) {background-color:var(--surface); color:var(--body);padding:7px 10px; border-radius:7px; border:1px solid var(--line);font-size:14px; min-height:36px}
+.editor-meta :is(input,select):focus {border-color:var(--accent)}
+.category-picker {position:relative}
+.category-picker select {width:132px; padding-right:32px; appearance:none; cursor:pointer}
+.category-picker>svg {position:absolute; right:10px; pointer-events:none}
+
 .editor-title {color:var(--white); font-size:clamp(28px,3vw,40px); font-weight:670; line-height:1.38; letter-spacing:-.035em; margin:25px 0 12px}
-.editor-title::placeholder {color:#717486}
+.editor-title::placeholder {color:#72807f}
 .editor-tags {font-size:15px; line-height:1.6; color:var(--accent-light);margin-bottom:20px}
 .cover-selector {display:flex;gap:10px; align-items:center; margin-bottom:24px}
 .cover-selector>span {font-size:13px; font-weight:500; color:var(--soft);margin-right:6px;white-space:nowrap}
@@ -135,10 +143,11 @@
 .markdown-tools .icon-btn {color:var(--body); width:33px}
 .markdown-tools .icon-btn:hover {color:var(--accent)}
 .markdown-tools span {font:550 12px var(--english);color:var(--muted);margin-left:auto;padding-right:7px}
-.editor-body {flex:1;min-height:330px; width:100%; font-size:17px;line-height:1.85;resize:vertical; padding:23px 2px; color:#dddde6;tab-size:2}
+.editor-body {flex:1;min-height:330px; width:100%; font-size:17px;line-height:1.85;resize:vertical; padding:23px 2px; color:#dfe6e4;tab-size:2}
 .editor-bottom {padding-top:17px; border-top:1px solid var(--line);gap:12px; font-size:13px; flex-wrap:wrap}
 .editor-bottom .draft-state {color:var(--muted)}
-.editor-bottom .icon-btn {margin-left:auto}
+.draft-actions {margin-left:auto; display:flex; align-items:center; gap:10px}
+.draft-address {margin-top:13px; color:var(--soft); font-size:13px}
 .callout, .editor>.error {margin-bottom:24px;line-height:1.55;font-size:14px}
 .callout {color:var(--accent-light); background-color:var(--accent-bg); border-radius:10px;padding:12px 15px;word-break:keep-all}
 .preview {padding:12px 0 60px;flex:1}
@@ -162,8 +171,8 @@
   .editor :is(.primary,.secondary) {padding:0 11px;font-size:13px;height:35px;gap:5px}
   .editor-head .text-link, .editor-head .back {font-size:13px;gap:4px}
   .editor-meta {flex-wrap:wrap;gap:9px 14px}
-  .editor-meta input {font-size:16px;padding:6px}
-  .editor-meta input:not([type]) {width:100px}
+  .editor-meta :is(input,select) {font-size:16px;padding:6px}
+  .category-picker select {width:128px; padding-right:30px}
   .editor-tags {font-size:16px}
   .editor-title {margin-top:19px}
   .editor-body {font-size:16px;min-height:290px}
@@ -184,12 +193,15 @@
   .instructions small {font-size:11.5px}
   .editor-head .text-link {display:none}
   .editor-meta label {font-size:13px;gap:5px}
-  .editor-meta input:not([type]) {width:92px}
+  .category-picker {flex:1}
+  .category-picker select {width:100px; flex:1}
   .editor-head .back {white-space:nowrap}
   .editor-head button svg {display:none}
   .markdown-tools {gap:0;padding:6px 4px}
   .markdown-tools .icon-btn {width:10.8%}
-  .editor-bottom .draft-state {max-width:45%;word-break:keep-all;line-height:1.4}
+  .editor-bottom .draft-state {margin-left:auto}
+  .draft-actions {width:100%; gap:7px; margin-top:6px}
+  .draft-actions .icon-btn {margin-right:auto}
   .reader-nav {gap:10px}
   .reader-nav :is(button,a) {gap:4px}
 }
@@ -197,8 +209,8 @@
   .cover-selector {gap:5px}
   .reader-nav svg {display:none}
   .editor-meta {gap:10px}
-  .editor-meta label:first-child svg {display:none}
+  .editor-meta>label:first-child svg {display:none}
   .editor-head .back {font-size:12px}
-  .editor-meta input:not([type]) {width:79px}
+  .category-picker select {min-width:95px; padding-right:22px}
   .article-tools {flex-wrap:wrap}
 }

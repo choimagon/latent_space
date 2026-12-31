@@ -1,7 +1,14 @@
 export const repo = 'choimagon/latent_space'
 export const site = 'https://choimagon.github.io/latent_space/'
 export const github = 'https://github.com/' + repo
-export const categories = ['생각', '공부', '개발', '독서', '일상'] as const
+export const categories = ['생각', '논문 리뷰', '기술'] as const
+export type Category = typeof categories[number]
+// Keep older Markdown files and local drafts usable in the three-category editor.
+export function categoryOf(name: string): Category {
+  if (name === '논문 리뷰') return name
+  if (name === '기술' || name === '개발' || name === '공부') return '기술'
+  return '생각'
+}
 export const covers = {
   journal: '밤의 책상',
   latent: '잠재 공간',
@@ -110,5 +117,7 @@ export function counts(values: string[]) {
   return m
 }
 export const postLink = (p: Post) => '#/post/' + p.id
+export const draftLink = (id: string) => '#/draft/' + id
 export const categoryLink = (c: string) => '#/category/' + encodeURIComponent(c)
 export const tagLink = (t: string) => '#/tag/' + encodeURIComponent(t)
+export const graphLink = (t: string) => '#/tags/' + encodeURIComponent(t)

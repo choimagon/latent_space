@@ -40,12 +40,13 @@ function journal(): Plugin {
       for (const post of posts) {
         const path = 'p/' + post.id + '/'
         const url = site + path
-        const image = 'images/' + (post.cover === 'none' ? 'library' : post.cover) + '.webp'
+        const image = post.cover === 'none' ? 'latent-space-card.png' : post.cover + '.webp'
         const html = shell
           .replace('<title>Latent Space</title>', () => '<title>' + esc(post.title) + ' · Latent Space</title>')
           .replace('property="og:title" content="Latent Space"', () => 'property="og:title" content="' + esc(post.title) + '"')
           .replaceAll('하루의 끝에 남기는 생각과 배움의 기록.', () => esc(excerpt(post)))
-          .replace(site + 'images/library.webp', site + image)
+          .replace(site + 'images/latent-space-card.png', site + 'images/' + image)
+          .replace('content="Latent Space 책장 로고"', () => post.cover === 'none' ? 'content="Latent Space 책장 로고"' : 'content="' + esc(post.title) + ' 표지"')
           .replace('property="og:type" content="website"', 'property="og:type" content="article"')
           .replace('</head>', '<link rel="canonical" href="' + url + '"></head>')
           .replace(/<noscript>.*?<\/noscript>/s, () => '<noscript><h1>' + esc(post.title) + '</h1><pre style="white-space:pre-wrap">' + esc(post.body) + '</pre></noscript>')

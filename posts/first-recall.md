@@ -1,7 +1,7 @@
 ---
 title: "배운 걸 다음 날 다시 꺼내 보기"
 date: "2026-12-16"
-category: "공부"
+category: "생각"
 tags: ["공부법","회고"]
 cover: "none"
 created: "2026-12-16T21:10:00+09:00"

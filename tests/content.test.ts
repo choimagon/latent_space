@@ -2,10 +2,11 @@ import test from 'node:test'
 import { strict as assert } from 'node:assert'
 import { execFileSync } from 'node:child_process'
 import { readFileSync, existsSync } from 'node:fs'
-import { monthCells, changeMonth, today, isDay, labelDate, validId, serialize, normalizeTags, searchPosts, newest, type Post } from '../src/model'
+import { categoryOf, categories, monthCells, changeMonth, today, isDay, labelDate, validId, serialize, normalizeTags, searchPosts, newest, type Post } from '../src/model'
 import { readPost, readPosts } from '../scripts/content'
 import { toBase64 } from '../src/github'
 import { applyPending } from '../src/storage'
+import { makeGraph, layout } from '../src/graph'
 
 test('한국 시간 자정에 기록 날짜가 바뀐다', () => {
   assert.equal(today(new Date('2026-12-31T14:59:59Z')), '2026-12-31')
@@ -68,4 +69,44 @@ test('배포 대기 중 변경은 반영하며 새 원격 버전을 덮어쓰지
   assert.deepEqual(applyPending([old],pending,1e9).posts,[old])
   assert.deepEqual(applyPending([old],[{...pending[0],post:null}],200).posts,[])
   assert.deepEqual(applyPending([],[{...pending[0],previous:[null]}],200).posts,[update])
+})
+
+test('고정 카테고리와 이전 초안의 분류를 호환한다',()=>{
+  assert.deepEqual(categories,['생각','논문 리뷰','기술'])
+  assert.deepEqual(categories.map(categoryOf),categories)
+  assert.equal(categoryOf('개발'),'기술')
+  assert.equal(categoryOf('독서'),'생각')
+  assert.equal(categoryOf('일상'),'생각')
+  assert(readPosts().filter(p=>p.sample).every(p=>categoryOf(p.category)===p.category))
+})
+
+test('태그마다 점 하나만 만들고 글과 태그의 연결을 중복 없이 양방향으로 찾는다',()=>{
+  const base = readPosts()[0]
+  const input = [
+    {...base,id:'a',title:'질문',tags:['A/B','한글','한글']},
+    {...base,id:'b',title:'한글',tags:['한글','C++']},
+    {...base,id:'c',title:'태그 없음',tags:[]},
+  ]
+  const graph = makeGraph(input)
+  assert.deepEqual([graph.nodes.length,graph.edges.length,graph.tags.size],[5,4,3])
+  assert.equal(graph.topics[0].label,'한글')
+  assert.equal(graph.tags.get('A/B')?.href,'#/tags/A%2FB')
+  assert.equal(graph.tags.get('C++')?.href,'#/tags/C%2B%2B')
+  assert.deepEqual(graph.tags.get('한글')?.neighbors.map(i=>graph.nodes[i].href),['#/post/a','#/post/b'])
+  for (const [i,j] of graph.edges) {
+    assert(graph.nodes[i].neighbors.includes(j))
+    assert(graph.nodes[j].neighbors.includes(i))
+    assert.equal(graph.nodes[i].kind,'post')
+    assert.equal(graph.nodes[j].kind,'tag')
+  }
+  for (const sample of [graph,makeGraph([]),makeGraph([{...base,tags:['단독']}])]) {
+    const snapshot = JSON.stringify(sample)
+    for (const [w,h] of [[282,390],[860,630]]) {
+      const points = layout(sample,w,h)
+      assert.equal(points.length,sample.nodes.length)
+      assert(points.every(({x,y})=>x>0 && x<w && y>0 && y<h))
+      assert.deepEqual(points,layout(sample,w,h))
+    }
+    assert.equal(JSON.stringify(sample),snapshot)
+  }
 })

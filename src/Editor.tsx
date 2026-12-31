@@ -1,16 +1,16 @@
 import { useEffect, useRef, useState } from 'react'
 import {
-  ArrowLeft, Bold, CalendarDays, Check, Code2, Download, Eye, FilePenLine, Heading2,
+  ArrowLeft, Bold, CalendarDays, Check, ChevronDown, Code2, Download, Eye, FilePenLine, Heading2,
   ImagePlus, Italic, Link2, List, Minus, PenLine, Quote, UploadCloud, X,
 } from 'lucide-react'
-import { useJournal } from './context'
+import { getRoute, useJournal } from './context'
 import {
-  categories, covers, emptyPost, idFor, isDay, normalizeTags, postLink, serialize, today, validatePost,
+  categories, categoryOf, covers, draftLink, emptyPost, idFor, isDay, normalizeTags, postLink, serialize, today, validatePost,
   type Cover, type Post,
 } from './model'
 import { getDraft, setDraft } from './storage'
-import { savePost } from './github'
-import { ArticleHeading, CoverArt, GitDialog } from './Shared'
+import { GitHubAccessError, savePost } from './github'
+import { ArticleHeading, CoverArt, Empty, GitDialog } from './Shared'
 import { Markdown } from './Markdown'
 
 const tools = [
@@ -36,14 +36,38 @@ function CoverSelector({post, change}: {post:Post, change:(key:Cover)=>void}) {
   </div>
 }
 
+function draftAddress(id: string) {
+  const address = new URL(location.href)
+  address.search = ''
+  address.hash = draftLink(id)
+  return address.href
+}
+
 export default function Editor() {
-  const {route,allPosts,posts,toast,open,updatePost,listRoute} = useJournal()
+  const {route,allPosts,open} = useJournal()
   const source = allPosts.find(p=>p.id===route.value)
-  const [loaded] = useState(() => getDraft(route.value))
+  const [loaded] = useState(() => getDraft(route.value)?.post)
+  if (route.fromDraft && !loaded) return <main className="reader narrow" id="main" tabIndex={-1}>
+    <Empty heading="h1" title="이 브라우저에 초안이 없어요">
+      <p>초안을 작성한 브라우저에서 열어 주세요. 이미 공개하거나 삭제한 초안은 목록에서 사라집니다.</p>
+      {source && !source.sample && <a href={postLink(source)} className="primary">공개된 글 보기</a>}
+      <button className="secondary" onClick={()=>open('drafts')}>임시 저장 글</button>
+      <a href="#/" className="text-link">홈으로</a>
+    </Empty>
+  </main>
+  return <PostEditor source={source} loaded={loaded}/>
+}
+
+function PostEditor({source,loaded}: {source?:Post, loaded?:Post}) {
+  const {route,toast,open,updatePost,listRoute,token,restoring,setToken} = useJournal()
   const [draft,setPost] = useState<Post>(() => {
-    if (loaded) return loaded.post
+    if (loaded) return {...loaded, category:categoryOf(loaded.category)}
     if (source?.sample) return {...source, ...{id:idFor(today()), sha:undefined, sample:false, date:today(), created:new Date().toISOString()}}
-    return source ?? emptyPost(route.value)
+    if (source) return source
+    const previous = getRoute(listRoute)
+    const blank = emptyPost(route.value)
+    if (previous.page === 'category') blank.category = previous.value
+    return blank
   })
   // A Markdown file uploaded in GitHub's UI leaves a draft without a blob ID.
   // Only reuse that version when every published field still matches the draft.
@@ -52,33 +76,43 @@ export default function Editor() {
   const [tagInput,setTagInput] = useState(post.tags.join(', '))
   const [preview,showPreview] = useState(false)
   const [publish,showPublish] = useState(false)
+  const [sending,setSending] = useState(false)
+  const [address,setAddress] = useState('')
   const [error,setError] = useState('')
   const [status,setStatus] = useState<'saved'|'empty'|'failed'>(loaded ? 'saved' : 'empty')
   const editor = useRef<HTMLTextAreaElement>(null)
-  const categoryOptions = [...new Set([...categories,...posts.map(p=>p.category)])]
   const stale = post.sha ? source?.sha !== post.sha : source?.id === post.id
   const back = source ? postLink(source) : listRoute
 
   useEffect(() => {
-    if (post.id !== route.value && setDraft(post.id,post)) {
-      history.replaceState(null,'','#/write/'+post.id)
-      setStatus('saved')
-    }
+    if (post.id !== route.value) saveDraft(post)
+    else if (loaded && !route.fromDraft) history.replaceState(null,'',draftAddress(post.id))
   },[post.id,route.value])
   function saveDraft(next:Post, manual = false) {
     const ok = setDraft(next.id,next)
     setStatus(ok ? 'saved' : 'failed')
+    if (ok && location.hash !== draftLink(next.id)) history.replaceState(null,'',draftAddress(next.id))
     if (manual) toast(ok ? '이 브라우저에 초안을 저장했어요.' : '저장 공간이 부족해요. Markdown으로 내려받아 주세요.')
+    return ok
+  }
+  async function copyDraftLink() {
+    if (!saveDraft(post)) return
+    const url = draftAddress(post.id)
+    try {
+      await navigator.clipboard.writeText(url)
+      setAddress('')
+      toast('초안 주소를 복사했어요. 이 브라우저에서만 열 수 있어요.')
+    } catch { setAddress(url) }
   }
   useEffect(()=>{
     function onSave(e:KeyboardEvent) {
       if ((e.ctrlKey || e.metaKey) && e.key.toLowerCase() === 's') {
         e.preventDefault()
-        if (!publish) saveDraft(post,true)
+        if (!publish && !sending && !document.querySelector('dialog[open]')) saveDraft(post,true)
       }
     }
     function prevent(e:BeforeUnloadEvent) {
-      if (status === 'failed') {e.preventDefault();e.returnValue = true}
+      if (status === 'failed' || sending) {e.preventDefault();e.returnValue = true}
     }
     window.addEventListener('keydown',onSave)
     window.addEventListener('beforeunload',prevent)
@@ -113,18 +147,27 @@ export default function Editor() {
     a.click()
     setTimeout(()=>URL.revokeObjectURL(a.href),1000)
   }
-  function prepare() {
+  async function prepare() {
+    if (sending || stale) return
     const clean = {...post,title:post.title.trim(), category:post.category.trim(),body:post.body.trimEnd()}
     const invalid = validatePost(clean)
     if (invalid) {setError(invalid);return}
+    setError('')
     setPost(clean)
     saveDraft(clean)
-    showPublish(true)
+    if (!token) {showPublish(true);return}
+    setSending(true)
+    try {
+      updatePost(await savePost(token,clean))
+    } catch (err) {
+      if (err instanceof GitHubAccessError) await setToken('')
+      setError(err instanceof Error ? err.message : '공개 저장에 실패했어요.')
+    } finally { setSending(false) }
   }
   function copy() {
     const next = {...post, id:idFor(isDay(post.date) ? post.date : today()), sha:undefined, created:new Date().toISOString()}
     if (!setDraft(next.id,next)) {setStatus('failed');return}
-    location.hash = '#/write/'+next.id
+    location.hash = draftLink(next.id)
   }
   return <main className="editor narrow" id="main" tabIndex={-1}>
     {!preview && <h1 className="sr-only">{post.sha ? '글 수정' : '글쓰기'}</h1>}
@@ -135,7 +178,10 @@ export default function Editor() {
         <button className="secondary" aria-pressed={preview} onClick={()=>showPreview(!preview)}>
           {preview ? <><PenLine size={15}/>편집</> : <><Eye size={16}/>미리보기</>}
         </button>
-        <button className="primary" onClick={prepare} disabled={!!stale}><UploadCloud size={17}/>GitHub 저장</button>
+        <button className="primary" onClick={prepare} disabled={!!stale || sending || restoring} aria-busy={sending}
+          title={token ? 'GitHub에 바로 공개 저장' : 'GitHub 저장 방법 선택'}>
+          <UploadCloud size={17}/>{sending ? '저장 중…' : token ? '공개 저장' : 'GitHub 저장'}
+        </button>
       </div>
     </header>
     {source?.sample && <p className="callout">예시를 복사한 새 글입니다. 원문은 그대로 유지됩니다.</p>}
@@ -145,11 +191,15 @@ export default function Editor() {
     {preview ? <article className="reader preview">
       <ArticleHeading post={post} preview/>
       <Markdown text={post.body || '아직 작성한 내용이 없어요.'}/>
-    </article> : <>
+    </article> : <fieldset className="editor-fields" disabled={sending}>
       <div className="editor-meta">
         <label><CalendarDays size={16}/><input type="date" aria-label="작성 날짜" min="1000-01-01" max="9999-12-31" value={post.date} onChange={e=>change({date:e.target.value})}/></label>
-        <label>카테고리<input list="category-options" aria-label="카테고리" value={post.category} onFocus={e=>e.target.select()} onChange={e=>change({category:e.target.value})} maxLength={20}/></label>
-        <datalist id="category-options">{categoryOptions.map(c=><option key={c} value={c}/>)}</datalist>
+        <label className="category-picker">카테고리
+          <select value={post.category} onChange={e=>change({category:e.target.value})}>
+            {categories.map(category=><option key={category}>{category}</option>)}
+          </select>
+          <ChevronDown aria-hidden="true" size={16}/>
+        </label>
       </div>
       <input className="editor-title" value={post.title} maxLength={120} aria-label="제목" onChange={e=>change({title:e.target.value})} placeholder="제목을 입력하세요"/>
       <input className="editor-tags" value={tagInput} aria-label="태그" placeholder="# 태그를 쉼표나 띄어쓰기로 구분하세요" onChange={e=>{
@@ -164,13 +214,19 @@ export default function Editor() {
       </div>
       <textarea ref={editor} aria-label="본문" className="editor-body" value={post.body} onChange={e=>change({body:e.target.value})}
         placeholder="오늘 떠오른 생각이나 새로 배운 것을 적어 보세요."/>
-    </>}
+    </fieldset>}
     <div className="editor-bottom">
       <span>{post.body.length.toLocaleString()}자</span>
-      <span className="draft-state">{status==='saved' ? '이 브라우저에 자동 저장됨' : status==='failed' ? '저장 실패' : '이 브라우저에만 임시 저장'}</span>
-      <button className="icon-btn" title="Markdown 내려받기" aria-label="Markdown 내려받기" onClick={download}><Download size={18}/></button>
-      <button className="secondary" onClick={()=>saveDraft(post,true)}>임시 저장</button>
+      <span role="status" className="draft-state">{sending ? 'GitHub에 공개 저장 중…' : status==='saved' ? '이 브라우저에 자동 저장됨' : status==='failed' ? '저장 실패' : '이 브라우저에만 임시 저장'}</span>
+      <div className="draft-actions">
+        <button className="icon-btn" title="Markdown 내려받기" aria-label="Markdown 내려받기" onClick={download}><Download size={18}/></button>
+        <button className="secondary" disabled={sending} onClick={()=>saveDraft(post,true)}>임시 저장</button>
+        <button className="secondary" disabled={sending} onClick={copyDraftLink} title="이 브라우저에서만 열리는 초안 주소를 복사합니다"><Link2 size={15}/>초안 주소 복사</button>
+      </div>
     </div>
+    {address && <label className="draft-address">이 브라우저에서만 열리는 초안 주소
+      <input autoFocus className="share-field" value={address} readOnly onFocus={e=>e.target.select()}/>
+    </label>}
     {publish && <GitDialog title={post.title} action="publish" file={!post.sha ? {name: post.id + '.md', download} : undefined}
       close={()=>showPublish(false)} onAccept={async key=>updatePost(await savePost(key,post))}/>}
   </main>

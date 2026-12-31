@@ -8,7 +8,6 @@
 .rail {grid-area:rail; display:flex; flex-direction:column; gap:32px}
 @media(min-width:761px) and (min-height:710px) {
   .rail {position:sticky;top:24px}
-  .rail:has(.categories a:nth-child(n+9)) {position:static}
 }
 .calendar {grid-area:dates; background:var(--surface); border:1px solid var(--line); border-radius:16px; padding:16px 17px 17px; font-variant-numeric:tabular-nums}
 .month-actions, .month-actions>div {display:flex;align-items:center;justify-content:space-between}
@@ -16,17 +15,17 @@
 .month-actions h2 {font:710 16px/1.4 var(--english);letter-spacing:-.025em}
 .month-actions>div {gap:3px}
 .month-actions .icon-btn {width:28px;height:29px;color:var(--body)}
-.month-actions .icon-btn:hover {background:#2b2d3b}
+.month-actions .icon-btn:hover {background:var(--hover)}
 .to-today {font-size:11px; color:var(--accent); font-weight:550; padding:4px; margin-right:2px}
 .calendar-grid { display:grid; grid-template-columns:repeat(7, minmax(0,1fr)); text-align:center }
 .weekday { color:var(--muted); font-size:12px; font-weight:480; line-height:27px; margin-bottom:5px }
-.day {position:relative; display:grid; place-items:center; height:36px; font:510 13px/1 var(--english); color:#cbccda }
+.day {position:relative; display:grid; place-items:center; height:36px; font:510 13px/1 var(--english); color:var(--body) }
 .day span[aria-hidden] { position:relative; display:grid; place-items:center; width:29px; height:29px; border-radius:50%; border:1px solid transparent; transition:background-color .15s }
 .day.has-post {color:var(--white); font-weight:650}
-.day.outside {color:#83869d}
+.day.outside {color:#829092}
 .day[aria-current] span {color:var(--accent-light); border-color:var(--accent)}
-.day:hover span {background-color:#2a2b39}
-.day[aria-pressed="true"] span {background-color:var(--accent); color:#19152b; font-weight:730}
+.day:hover span {background-color:var(--hover)}
+.day[aria-pressed="true"] span {background-color:var(--accent); color:var(--accent-ink); font-weight:730}
 .day.has-post i, .day.has-post b {position:absolute; bottom:0; width:4px; height:4px; background:var(--accent); border-radius:50%}
 .day.has-post i:has(b) {transform:translateX(-3px)}
 .day.has-post b {left:6px}
@@ -39,7 +38,7 @@
 .categories a svg { color:var(--muted) }
 .categories a span {margin-left:auto;font:540 12px var(--english); color:var(--muted)}
 .categories a:hover {color:var(--white);background:var(--surface)}
-.categories a.active {color:var(--accent);background:#b9a5ff12; font-weight:600}
+.categories a.active {color:var(--accent);background:var(--accent-faint); font-weight:600}
 .categories a.active svg,.categories a.active span {color:var(--accent)}
 .feed {grid-area:articles; min-width:0; scroll-margin-top:24px}
 .feed-bar { display:flex; align-items:center; min-height:50px; border-bottom:1px solid var(--line);padding-bottom:16px; gap:7px }
@@ -49,7 +48,7 @@
 .reset:hover {background:var(--bolder)}
 .feed-tools {display:flex; align-items:center; margin-left:auto; gap:4px; margin-right:-5px}
 .feed-tools i {width:1px;height:15px;background:var(--bolder);margin:0 10px 0 12px}
-.feed-tools .icon-btn {color:#85889a}
+.feed-tools .icon-btn {color:var(--muted)}
 .feed-tools .icon-btn[aria-pressed=true] {color:var(--accent)}
 .feed-tools .icon-btn:hover {color:var(--white)}
 .daily-write {display:inline-flex; align-items:center; gap:6px; font-size:14px; color:var(--accent);margin-right:14px;white-space:nowrap}
@@ -98,7 +97,7 @@
 }
 .entry-foot {display:flex; flex-wrap:wrap; align-items:center; gap:7px 18px; margin-top:15px}
 .entry-meta {display:flex; align-items:center; gap:10px; font-size:13px; color:var(--muted); font-weight:450; min-height:19px; line-height:1.45}
-.entry-meta i {width:3px; height:3px; border-radius:50%; background:#636476; flex-shrink:0}
+.entry-meta i {width:3px; height:3px; border-radius:50%; background:#626d70; flex-shrink:0}
 .entry-meta time {font-family:var(--english); font-size:12.5px; letter-spacing:.015em; font-weight:500; white-space:nowrap}
 .category {color:var(--accent); font-size:13.5px; font-weight:600; overflow-wrap:anywhere}
 .entry-meta a:hover, .tags a:hover, .archive a:hover {color:var(--accent-light)}
@@ -124,13 +123,9 @@
 .archive-date {color:var(--muted);font:550 14px var(--english); min-width:42px; white-space:nowrap}
 .archive-title {flex:1; font-size:17px; font-weight:560; overflow-wrap:anywhere}
 .archive-line .category {max-width:25%}
-.tag-index {display:flex; flex-wrap:wrap; gap:12px; padding-block:25px}
-.tag-index a {display:inline-flex; gap:6px; align-items:center; border-radius:9px; background:var(--surface); border:1px solid var(--line); padding:11px 15px; color:var(--body); font-size:15px; overflow-wrap:anywhere}
-.tag-index a svg {color:var(--accent)}
-.tag-index a span {font:560 13px var(--english); color:var(--muted); padding-left:6px}
-.tag-index a:hover {border-color:var(--accent)}
+
 .empty {display:flex;align-items:center;flex-direction:column; gap:16px; padding:72px 15px; text-align:center;color:var(--muted)}
-.empty h3 {font-weight:590;font-size:18px;color:var(--body)}
+.empty .empty-title {font-weight:590;font-size:18px;color:var(--body)}
 .empty p {font-size:14px;line-height:1.6;word-break:keep-all}
 .empty :is(a,button) {margin-top:5px}
 @media(max-width:1040px) {
@@ -180,13 +175,12 @@
   .categories h2 {position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%);margin:0}
   .categories a {flex:none;padding:7px 13px;background:var(--surface);font-size:13px;gap:7px;border-radius:20px;border:1px solid var(--line);white-space:nowrap}
   .categories a:focus-visible {outline-offset:-2px}
-  .categories a.active {border-color:#b9a5ff46;background-color:#b9a5ff18}
+  .categories a.active {border-color:var(--accent-line);background-color:var(--accent-faint)}
   .categories a+a {margin:0}
   .categories a svg {display:none}
   .archive-line {gap:14px}
   .archive-title {font-size:15px}
-  .tag-index {gap:9px}
-  .tag-index a {font-size:14px; padding:9px 12px}
+
   .empty {padding-block:50px}
 }
 @media(max-width:510px) {

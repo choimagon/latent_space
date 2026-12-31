@@ -1,7 +1,7 @@
 ---
 title: "긴 밤에 켜 두는 불빛"
 date: "2026-12-12"
-category: "일상"
+category: "생각"
 tags: ["겨울","일기"]
 cover: "moon"
 created: "2026-12-12T21:10:00+09:00"

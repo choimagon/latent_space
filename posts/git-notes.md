@@ -1,7 +1,7 @@
 ---
 title: "작은 커밋을 남기는 기준"
 date: "2026-12-20"
-category: "개발"
+category: "기술"
 tags: ["Git","개발노트"]
 cover: "none"
 created: "2026-12-20T21:10:00+09:00"

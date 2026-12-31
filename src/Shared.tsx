@@ -1,13 +1,14 @@
 import { useEffect, useRef, useState, type ReactNode, type FormEvent } from 'react'
 import {
-  ArrowUpRight, Bookmark, Check, ChevronRight, CircleAlert, Clock3, Download,
+  ArrowUpRight, Bookmark, Cat, Check, ChevronRight, CircleAlert, Clock3, Download,
   FilePenLine, FileText, FlaskConical, KeyRound, Link2Off, Menu, PenLine,
   Search, Trash2, X, Globe2, ExternalLink, BookOpen, LockKeyhole, RefreshCw,
 } from 'lucide-react'
-import { categoryLink, github, isDay, labelDate, postLink, repo, searchPosts, shortDate, type Cover, type Post, tagLink } from './model'
-import { connect, tokenURL, tokenHelp } from './github'
+import { categoryLink, draftLink, github, isDay, labelDate, postLink, repo, searchPosts, shortDate, type Cover, type Post, tagLink } from './model'
+import { connect, GitHubAccessError, tokenURL, tokenHelp } from './github'
 import { assets, useJournal, type Panel } from './context'
 import { getDrafts, setDraft } from './storage'
+import { canRemember } from './connection'
 
 export function Dialog({title, children, close, className = '', busy = false}: {
   title: string, children: ReactNode, close: () => void, className?: string, busy?: boolean
@@ -47,13 +48,13 @@ export function Header() {
   return <header className="topbar">
     <div className="wrap topbar-inner">
       <button className="icon-btn menu-btn" aria-label="메뉴" onClick={() => open('mobile')}><Menu size={22}/></button>
-      <a href="#/" className="brand"><img src={assets + 'mark.svg'} width="32" height="32" alt=""/>Latent Space</a>
+      <a href="#/" className="brand"><img src={assets + 'bookshelf.svg'} width="32" height="32" alt=""/>Latent Space</a>
       <Navigation/>
       <div className="topbar-actions">
         <button className="icon-btn search-trigger" onClick={() => open('search')} title="검색 (⌘/Ctrl + K)" aria-label="글 검색"><Search size={21}/></button>
         {route.page !== 'write' && <button className="primary write-trigger" aria-label="글쓰기" onClick={() => write()}><PenLine size={16}/><span>글쓰기</span></button>}
         <button className={'avatar' + (token ? ' connected' : '')} title="내 메뉴" aria-label="내 메뉴" onClick={() => open('profile')}>
-          <img src={assets + 'cat.svg'} width="30" height="30" alt=""/>
+          <img src={assets + 'bookshelf.svg'} width="19" height="19" alt=""/>
         </button>
       </div>
     </div>
@@ -109,8 +110,10 @@ export function ArticleHeading({post, preview = false}: {post: Post, preview?: b
   </header>
 }
 
-export function Empty({icon = <BookOpen size={30}/>, title, children}: {icon?:ReactNode, title:string, children?:ReactNode}) {
-  return <div className="empty">{icon}<h3>{title}</h3>{children}</div>
+export function Empty({icon = <BookOpen size={30}/>, title, children, heading:Heading='h3'}: {
+  icon?:ReactNode, title:string, children?:ReactNode, heading?:'h1'|'h2'|'h3'
+}) {
+  return <div className="empty">{icon}<Heading className="empty-title">{title}</Heading>{children}</div>
 }
 
 function SearchPanel() {
@@ -140,19 +143,26 @@ function SearchPanel() {
   </Dialog>
 }
 function ProfilePanel({mobile}: {mobile:boolean}) {
-  const {token, open, setToken, showSamples, toggleSamples, allPosts, toast, refresh, refreshing} = useJournal()
+  const {token, remembered, restoring, open, setToken, showSamples, toggleSamples, allPosts, toast, refresh, refreshing} = useJournal()
+  async function disconnect() {
+    const cleared = await setToken('')
+    open(null)
+    toast(cleared ? 'GitHub 연결을 해제했어요.' : '저장된 연결을 삭제하지 못했어요. 브라우저의 사이트 설정을 확인해 주세요.')
+  }
   return <Dialog title={mobile ? '메뉴' : '내 메뉴'} close={() => open(null)} className="profile-panel">
     {mobile && <Navigation onClick={() => open(null)}/>}
     <div className="profile-line">
-      <div><strong>choimagon</strong><small>{token ? 'GitHub 연결됨' : 'Latent Space'}</small></div>
+      <div><strong><Cat size={17} aria-hidden="true"/>choimagon</strong>
+        <small>{token ? 'GitHub 연결됨 · ' + (remembered ? '이 브라우저' : '이 탭에서만') : 'Latent Space'}</small>
+      </div>
       <a href={github} aria-label="GitHub 저장소" target="_blank" rel="noreferrer" className="icon-btn"><ArrowUpRight size={19}/></a>
     </div>
     <div className="options">
       <button onClick={() => open('drafts')}><FilePenLine size={18}/>임시 저장 글 <small>{getDrafts().length}</small><ChevronRight size={15}/></button>
       <button disabled={refreshing} onClick={() => {open(null);void refresh()}}><RefreshCw size={18}/>{refreshing ? '불러오는 중…' : 'GitHub에서 최신 글 불러오기'}</button>
       {allPosts.some(p => p.sample) && <button onClick={() => {toggleSamples(); open(null)}}><FlaskConical size={18}/>예시 글 {showSamples ? '숨기기' : '보기'}<ChevronRight size={15}/></button>}
-      {token ? <button onClick={() => { setToken('');open(null);toast('GitHub 연결을 해제했어요.') }}><Link2Off size={18}/>GitHub 연결 해제</button>
-        : <button onClick={() => open('connect')}><KeyRound size={18}/>GitHub 연결<ChevronRight size={15}/></button>}
+      {token ? <button onClick={disconnect}><Link2Off size={18}/>GitHub 연결 해제</button>
+        : <button disabled={restoring} onClick={() => open('connect')}><KeyRound size={18}/>GitHub 연결<ChevronRight size={15}/></button>}
     </div>
   </Dialog>
 }
@@ -162,7 +172,7 @@ function DraftsPanel() {
   const [drafts,refresh] = useState(getDrafts)
   const [confirm, setConfirm] = useState('')
   return <Dialog title="임시 저장 글" close={() => open(null)} className="drafts-panel">
-    <p className="muted">이 브라우저에만 보관한 초안입니다.</p>
+    <p className="muted">초안 주소는 이 브라우저에서만 열립니다.</p>
     {drafts.length === 0 && <Empty icon={<FilePenLine size={28}/>} title="저장한 초안이 없어요"/>}
     {drafts.map(({post,updated}) => <div className="draft-line" key={post.id}>
       {confirm === post.id ? <>
@@ -170,7 +180,7 @@ function DraftsPanel() {
         <button className="secondary" onClick={() => setConfirm('')}>취소</button>
         <button className="danger" onClick={() => {setDraft(post.id,null);refresh(getDrafts());setConfirm('')}}>삭제</button>
       </> : <>
-        <a href={'#/write/'+post.id} onClick={() => open(null)}>{post.title || '제목 없는 글'}<small><Clock3 size={12}/> {new Date(updated).toLocaleString('ko-KR')}</small></a>
+        <a href={draftLink(post.id)} onClick={() => open(null)}>{post.title || '제목 없는 글'}<small><Clock3 size={12}/> {new Date(updated).toLocaleString('ko-KR')}</small></a>
         <button className="icon-btn" aria-label="초안 삭제" onClick={() => setConfirm(post.id)}><Trash2 size={16}/></button>
       </>}
     </div>)}
@@ -183,6 +193,7 @@ export function GitDialog({action, title, file, onAccept, close}: {
 }) {
   const {token,setToken,toast} = useJournal()
   const [input,setInput] = useState('')
+  const [remember,setRemember] = useState(canRemember)
   const [busy,setBusy] = useState(false)
   const [error,setError] = useState('')
   const [replace, setReplace] = useState(false)
@@ -196,16 +207,22 @@ export function GitDialog({action, title, file, onAccept, close}: {
     setBusy(true)
     setError('')
     try {
+      let stored = true
       if (needKey) {
         await connect(key)
-        setToken(key)
+        stored = await setToken(key, remember)
         setReplace(false)
         setInput('')
       }
       if (onAccept) await onAccept(key)
-      else toast('GitHub에 연결했어요.')
+      else toast('GitHub에 연결했어요. 공개 저장을 누르면 바로 게시됩니다.')
+      if (!stored) toast('연결 정보를 저장하지 못해 이 탭에서만 사용할 수 있어요.')
       close()
     } catch (err) {
+      if (err instanceof GitHubAccessError && action !== 'connect') {
+        await setToken('')
+        setReplace(true)
+      }
       setError(err instanceof Error ? err.message : '연결에 실패했어요.')
     } finally { setBusy(false) }
   }
@@ -214,6 +231,7 @@ export function GitDialog({action, title, file, onAccept, close}: {
       <div className="repo-note">
         <Globe2 size={18}/><div><strong>{repo}</strong><p>{action === 'delete'
           ? '사이트와 저장소에서 이 글을 삭제합니다. 과거 커밋에는 글이 남습니다.'
+          : action === 'connect' ? '연결 후 공개 저장을 누르면 글이 바로 공개됩니다. 입력 중인 초안은 이 브라우저에만 남습니다.'
           : '저장한 글은 누구나 볼 수 있습니다. 비공개 메모는 초안으로 보관해 주세요.'}</p></div>
       </div>
       {title && <strong className="git-title">{title}</strong>}
@@ -237,7 +255,14 @@ export function GitDialog({action, title, file, onAccept, close}: {
         </ol>
         <label htmlFor="credential">GitHub 토큰</label>
         <input id="credential" type="password" autoComplete="off" spellCheck={false} required value={input} disabled={busy} onChange={e=>setInput(e.target.value)} placeholder="github_pat_…"/>
-        <small><LockKeyhole size={13}/>이 탭을 새로고침하거나 닫으면 연결이 해제됩니다. <a href={tokenHelp} target="_blank" rel="noreferrer">도움말</a></small>
+        {canRemember && <label className="remember">
+          <input type="checkbox" checked={remember} disabled={busy} onChange={e=>setRemember(e.target.checked)}/>
+          이 브라우저에서 연결 유지
+        </label>}
+        <small><LockKeyhole size={13}/>{remember
+          ? '이 브라우저에 암호화해 저장합니다. 공용 컴퓨터에서는 체크를 풀어 주세요.'
+          : '새로고침하거나 탭을 닫으면 연결이 해제됩니다.'}
+          <a href={tokenHelp} target="_blank" rel="noreferrer">도움말</a></small>
       </div> : <div className="connected-note"><Check size={16}/>GitHub 연결됨<button type="button" disabled={busy} onClick={()=>setReplace(true)}>토큰 변경</button></div>}
       {error && <p className="error" role="alert"><CircleAlert size={16}/>{error}</p>}
       <div className="dialog-actions">

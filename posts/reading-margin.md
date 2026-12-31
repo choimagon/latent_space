@@ -1,7 +1,7 @@
 ---
 title: "책을 덮은 뒤에 남는 문장"
 date: "2026-12-23"
-category: "독서"
+category: "생각"
 tags: ["독서노트","기록"]
 cover: "library"
 created: "2026-12-23T21:10:00+09:00"

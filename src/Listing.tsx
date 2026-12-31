@@ -1,11 +1,11 @@
 import { useEffect, useMemo, useRef, useState, type KeyboardEvent } from 'react'
 import {
-  AlignLeft, ArrowUpDown, BookOpen, Bookmark, CalendarDays, Check, ChevronDown, ChevronLeft, ChevronRight,
-  Code2, Coffee, Feather, Folder, Hash, LayoutGrid, List, NotebookPen, PenLine, X,
+  AlignLeft, ArrowUpDown, Bookmark, CalendarDays, Check, ChevronDown, ChevronLeft, ChevronRight,
+  Code2, Feather, FileText, Folder, LayoutGrid, List, Network, PenLine, X,
 } from 'lucide-react'
 import {
-  categories, categoryLink, changeMonth, counts, days, excerpt, isDay, labelDate, monthCells,
-  postLink, shortDate, tagLink, type Post,
+  categories, categoryLink, changeMonth, counts, days, excerpt, graphLink, isDay, labelDate, monthCells,
+  postLink, shortDate, type Post,
 } from './model'
 import { useJournal } from './context'
 import { BookmarkButton, CoverArt, Empty, Tags } from './Shared'
@@ -74,18 +74,17 @@ function Calendar() {
   </section>
 }
 
-const icons = {생각:Feather, 공부:NotebookPen, 개발:Code2, 독서:BookOpen, 일상:Coffee}
+const icons = {생각:Feather, '논문 리뷰':FileText, 기술:Code2}
 function Categories() {
   const {posts,route} = useJournal()
   const byCategory = counts(posts.map(p => p.category))
-  const list = [...new Set([...categories,...byCategory.keys()])].filter(c => byCategory.has(c))
   return <section className="categories">
     <h2>카테고리</h2>
     <a href="#/" className={!route.page ? 'active' : ''}><Folder size={17}/>전체 글<span>{posts.length}</span></a>
-    {list.map(category => {
-      const Icon = Object.hasOwn(icons,category) ? icons[category as keyof typeof icons] : Folder
+    {categories.map(category => {
+      const Icon = icons[category]
       return <a key={category} href={categoryLink(category)} className={route.page === 'category' && route.value === category ? 'active' : ''}>
-        <Icon size={17}/>{category}<span>{byCategory.get(category)}</span>
+        <Icon size={17}/>{category}<span>{byCategory.get(category) ?? 0}</span>
       </a>
     })}
   </section>
@@ -132,12 +131,6 @@ function Archive({posts}: {posts:Post[]}) {
     </section>)}
   </div>
 }
-function TagIndex({tags}: {tags: [string,number][]}) {
-  return <div className="tag-index">{tags.map(([tag,n]) => <a key={tag} href={tagLink(tag)}>
-    <Hash size={15}/>{tag}<span>{n}</span>
-  </a>)}</div>
-}
-
 const sortLabels = ['최신순', '오래된순', '제목순']
 function Sort({sort,setSort}: {sort:number,setSort:(n:number)=>void}) {
   const [open,show] = useState(false)
@@ -167,7 +160,6 @@ function Feed() {
   const [grid,setGrid] = useState(() => load('grid',false))
   const [limit,setLimit] = useState(8)
   useEffect(()=>{ setLimit(8) },[page,value,sort])
-  const tags = [...counts(posts.flatMap(p => p.tags))].sort(([a,m],[b,n]) => n-m || a.localeCompare(b,'ko'))
   let list = posts
   let title = '최근 글'
   if (selected) {
@@ -183,12 +175,10 @@ function Feed() {
     list = posts.filter(p => bookmarks.includes(p.id))
     title = '북마크'
   } else if (page === 'archive') title = '아카이브'
-  else if (page === 'tags') title = '태그'
   if (sort === 1) list = [...list].reverse()
   if (sort === 2) list = [...list].sort((a,b) => a.title.localeCompare(b.title,'ko'))
   const clear = !!selected || page === 'tag' || page === 'category'
-  const isIndex = page === 'archive' || page === 'tags'
-  const total = page === 'tags' ? tags.length : list.length
+  const total = list.length
   function view(value: boolean) {
     setGrid(value)
     store('grid',value)
@@ -197,7 +187,8 @@ function Feed() {
     <div className="feed-bar">
       <h2 id="feed-title" aria-live="polite">{title}<span>{total}</span></h2>
       {clear && <a className="icon-btn reset" href={page === 'tag' ? '#/tags' : '#/'} aria-label="필터 해제" title="필터 해제"><X size={16}/></a>}
-      {!isIndex && <div className="feed-tools">
+      {page !== 'archive' && <div className="feed-tools">
+        {page === 'tag' && <a className="icon-btn" title="태그 그래프에서 보기" aria-label="태그 그래프에서 보기" href={graphLink(value)}><Network size={18}/></a>}
         {selected && list.length > 0 && <button className="daily-write" onClick={()=>write(selected)}><PenLine size={15}/>이날 글쓰기</button>}
         {!selected && <Sort sort={sort} setSort={setSort}/>}
         {!selected && <i/>}
@@ -209,12 +200,11 @@ function Feed() {
     </div>
     {total === 0 ? (page === 'bookmarks'
       ? <Empty icon={<Bookmark size={29}/>} title="아직 북마크한 글이 없어요"><p>다시 읽고 싶은 글의 북마크를 누르면 이 브라우저에 보관됩니다.</p></Empty>
-      : <Empty icon={selected ? <CalendarDays size={30}/> : <AlignLeft size={30}/>} title={selected ? '이날 쓴 글이 없어요' : '아직 글이 없어요'}>
+      : <Empty icon={selected ? <CalendarDays size={30}/> : <AlignLeft size={30}/>} title={selected ? '이날 쓴 글이 없어요' : page === 'category' ? '이 카테고리에 아직 글이 없어요' : '아직 글이 없어요'}>
         <button className="primary" onClick={()=>write()}><PenLine size={16}/>{selected ? '이날 글쓰기' : '첫 글 쓰기'}</button>
         {clear && <a href="#/" className="text-link">전체 글 보기</a>}
       </Empty>)
       : page === 'archive' ? <Archive posts={posts}/>
-      : page === 'tags' ? <TagIndex tags={tags}/>
       : <><Entries list={list.slice(0,limit)}/>
         {list.length > limit && <button className="secondary more" onClick={() => setLimit(limit + 8)}>더 보기 <ChevronDown size={16}/></button>}
       </>}

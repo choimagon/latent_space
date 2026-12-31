@@ -1,7 +1,7 @@
 ---
 title: "해 질 무렵, 한 정거장 일찍 내리기"
 date: "2026-12-26"
-category: "일상"
+category: "생각"
 tags: ["산책","겨울"]
 cover: "peaks"
 created: "2026-12-26T21:10:00+09:00"

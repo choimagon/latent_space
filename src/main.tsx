@@ -1,4 +1,4 @@
-import { lazy, Suspense, useCallback, useEffect, useRef, useState } from 'react'
+import { lazy, Suspense, useCallback, useEffect, useMemo, useRef, useState } from 'react'
 import { createRoot } from 'react-dom/client'
 import { Check } from 'lucide-react'
 import '@fontsource-variable/pretendard'
@@ -7,16 +7,21 @@ import './style.css'
 import './journal.css'
 import './workbench.css'
 import published from 'virtual:posts'
-import { idFor, newest, today, validId, type Post } from './model'
+import { categoryOf, idFor, newest, serialize, today, validId, type Post } from './model'
 import { getRoute, JournalContext, resolvePermalink, type Panel } from './context'
-import { acknowledge, load, recentPosts, setDraft, store } from './storage'
+import { acknowledge, getDraft, load, recentPosts, setDraft, store } from './storage'
 import { Footer, Header, Panels } from './Shared'
 import Listing from './Listing'
-import { syncPosts } from './github'
+import { GitHubAccessError, syncPosts } from './github'
+import { useConnection } from './connection'
 
 const Editor = lazy(() => import('./Editor'))
 const Reader = lazy(() => import('./Reader'))
-const initialPosts = recentPosts(published)
+const TagGraph = lazy(() => import('./TagGraph'))
+function displayPosts(posts: Post[]): Post[] {
+  return posts.map(p => ({...p, category:categoryOf(p.category), tags:[...new Set(p.tags)]}))
+}
+const initialPosts = displayPosts(recentPosts(published))
 resolvePermalink()
 
 function App() {
@@ -25,7 +30,7 @@ function App() {
   const [allPosts, setPosts] = useState(initialPosts)
   const [bookmarks,setBookmarks] = useState<string[]>(() => load('bookmarks',[]))
   const [showSamples,setSamples] = useState(() => load('samples', !initialPosts.some(p => !p.sample)))
-  const [token,setToken] = useState('')
+  const {token,remembered,restoring,setToken} = useConnection()
   const [refreshing,setRefreshing] = useState(false)
   const [message,show] = useState('')
   const timer = useRef<number | undefined>(undefined)
@@ -36,7 +41,7 @@ function App() {
     show(message)
     timer.current = window.setTimeout(() => show(''), 3500)
   }, [])
-  const posts = showSamples ? allPosts : allPosts.filter(p => !p.sample)
+  const posts = useMemo(()=>showSamples ? allPosts : allPosts.filter(p => !p.sample), [allPosts,showSamples])
   const reading = route.page === 'post'
   const writing = route.page === 'write' && validId(route.value)
   const article = reading ? allPosts.find(post => post.id === route.value) : undefined
@@ -45,7 +50,8 @@ function App() {
       const next = getRoute()
       open(null)
       setRoute(next)
-      if (['post','write'].includes(next.page) || ['post','write'].includes(route.page)) {
+      if (next.page === 'tags' && route.page === 'tags') return
+      if (['post','write','tags'].includes(next.page) || ['post','write','tags'].includes(route.page)) {
         window.scrollTo(0,0)
       } else if (next.page === 'day' || route.page === 'day') {
         const narrow = window.matchMedia('(max-width: 760px)').matches
@@ -99,7 +105,7 @@ function App() {
     if (refreshing) return
     setRefreshing(true)
     try {
-      const fresh = await syncPosts(allPosts,token)
+      const fresh = displayPosts(await syncPosts(allPosts,token))
       setPosts(previous => previous === allPosts ? fresh : previous)
       if (!allPosts.some(p => !p.sample) && fresh.some(p => !p.sample)) {
         setSamples(false)
@@ -107,6 +113,7 @@ function App() {
       }
       toast('GitHub에서 최신 글을 확인했어요.')
     } catch (error) {
+      if (token && error instanceof GitHubAccessError) await setToken('')
       toast(error instanceof Error ? error.message : 'GitHub에서 글을 가져오지 못했어요.')
     } finally {
       setRefreshing(false)
@@ -115,31 +122,40 @@ function App() {
   function updatePost(post:Post,deleted = false) {
     const original = allPosts.find(p => p.id === post.id)
     acknowledge(post.id, original?.sha, deleted ? null : post)
-    const next = allPosts.filter(p => p.id !== post.id)
-    if (!deleted) next.push(post)
-    setPosts(next.sort(newest))
-    setDraft(post.id,null)
+    setPosts(current => {
+      const next = current.filter(p => p.id !== post.id)
+      if (!deleted) next.push(post)
+      return next.sort(newest)
+    })
+    // A slow request can finish after the writer has switched tabs or started another draft.
+    const local = getDraft(post.id)?.post
+    const editedSince = local && serialize(local) !== serialize(post)
+    if (local && !editedSince) setDraft(post.id,null)
+    const current = getRoute()
+    const inEditor = current.page === 'write' && (current.value === post.id || current.value === route.value)
     if (!deleted && !post.sample && !allPosts.some(p => !p.sample)) {
       setSamples(false)
       store('samples',false)
-      setListRoute('#/')
+      if (inEditor) setListRoute('#/')
     }
     if (deleted && bookmarks.includes(post.id)) {
       const remaining = bookmarks.filter(id => id !== post.id)
       setBookmarks(remaining)
       store('bookmarks',remaining)
     }
-    location.replace(deleted ? '#/' : '#/post/' + post.id)
+    if (deleted && current.page === 'post' && current.value === post.id) location.replace('#/')
+    else if (!deleted && inEditor && !editedSince) location.replace('#/post/' + post.id)
     toast(deleted ? 'GitHub에서 글을 삭제했어요.' : 'GitHub에 저장했어요. 사이트에 곧 반영됩니다.')
   }
   return <JournalContext.Provider value={{
-    posts,allPosts,bookmarks,showSamples,token,route,currentDay,listRoute,open,
+    posts,allPosts,bookmarks,showSamples,token,remembered,restoring,route,currentDay,listRoute,open,
     toggleSamples,toggleBookmark,write,updatePost,setToken,toast,refresh,refreshing,
   }}>
     <a href="#main" className="skip" onClick={e=>{e.preventDefault();document.querySelector('main')?.focus()}}>본문으로 건너뛰기</a>
     <Header/>
     <Suspense fallback={<main className="loading" role="status">불러오는 중…</main>}>
-      {reading ? <Reader key={route.value} post={article}/> : writing ? <Editor key={route.value}/> : <Listing/>}
+      {reading ? <Reader key={route.value} post={article}/> : writing ? <Editor key={route.value}/>
+        : route.page === 'tags' ? <TagGraph/> : <Listing/>}
     </Suspense>
     {!writing && <Footer/>}
     <Panels panel={panel}/>
