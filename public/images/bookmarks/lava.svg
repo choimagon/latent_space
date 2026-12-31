@@ -1,0 +1,105 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 120 280" width="120" height="280">
+  <defs>
+    <linearGradient id="lava-bg" x1="50%" y1="0%" x2="50%" y2="100%">
+      <stop offset="0%" stop-color="#3b0c16"/>
+      <stop offset="28%" stop-color="#691319"/>
+      <stop offset="56%" stop-color="#b52618"/>
+      <stop offset="80%" stop-color="#ea5c1c"/>
+      <stop offset="100%" stop-color="#6b1412"/>
+    </linearGradient>
+    <radialGradient id="lava-core1" cx="62" cy="176" r="80" gradientUnits="userSpaceOnUse">
+      <stop offset="0%" stop-color="#ffdc78" stop-opacity="0.68"/>
+      <stop offset="44%" stop-color="#ff6a1f" stop-opacity="0.38"/>
+      <stop offset="100%" stop-color="#7a1516" stop-opacity="0"/>
+    </radialGradient>
+    <radialGradient id="lava-core2" cx="46" cy="112" r="56" gradientUnits="userSpaceOnUse">
+      <stop offset="0%" stop-color="#ff8c33" stop-opacity="0.36"/>
+      <stop offset="100%" stop-color="#591017" stop-opacity="0"/>
+    </radialGradient>
+    <radialGradient id="lava-core3" cx="76" cy="240" r="60" gradientUnits="userSpaceOnUse">
+      <stop offset="0%" stop-color="#ffc352" stop-opacity="0.54"/>
+      <stop offset="100%" stop-color="#6b1412" stop-opacity="0"/>
+    </radialGradient>
+    <linearGradient id="lava-river" x1="35%" y1="0%" x2="65%" y2="100%">
+      <stop offset="0%" stop-color="#ff6b26" stop-opacity="0.52"/>
+      <stop offset="32%" stop-color="#ffa938" stop-opacity="0.88"/>
+      <stop offset="66%" stop-color="#ffdc75" stop-opacity="0.94"/>
+      <stop offset="100%" stop-color="#e8491a" stop-opacity="0.88"/>
+    </linearGradient>
+    <linearGradient id="lava-crust1" x1="50%" y1="0%" x2="50%" y2="100%">
+      <stop offset="0%" stop-color="#521018" stop-opacity="0.8"/>
+      <stop offset="62%" stop-color="#2e0910" stop-opacity="0.9"/>
+      <stop offset="100%" stop-color="#1d060b" stop-opacity="0.96"/>
+    </linearGradient>
+    <linearGradient id="lava-crust2" x1="50%" y1="0%" x2="50%" y2="100%">
+      <stop offset="0%" stop-color="#6e1619" stop-opacity="0.78"/>
+      <stop offset="56%" stop-color="#3b0b12" stop-opacity="0.9"/>
+      <stop offset="100%" stop-color="#21070c"/>
+    </linearGradient>
+    <linearGradient id="lava-rim" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%" stop-color="#ff782b" stop-opacity="0.38"/>
+      <stop offset="50%" stop-color="#ffe794" stop-opacity="0.96"/>
+      <stop offset="100%" stop-color="#ff7b29" stop-opacity="0.45"/>
+    </linearGradient>
+    <linearGradient id="lava-frame" x1="50%" y1="0%" x2="50%" y2="100%">
+      <stop offset="0%" stop-color="#ffedd0" stop-opacity="0.4"/>
+      <stop offset="72%" stop-color="#ffd596" stop-opacity="0.24"/>
+      <stop offset="100%" stop-color="#ffd596" stop-opacity="0"/>
+    </linearGradient>
+    <linearGradient id="lava-spine" x1="50%" y1="0%" x2="50%" y2="100%">
+      <stop offset="0%" stop-color="#fff4d6" stop-opacity="0"/>
+      <stop offset="16%" stop-color="#fff4d6" stop-opacity="0.68"/>
+      <stop offset="84%" stop-color="#fff4d6" stop-opacity="0.68"/>
+      <stop offset="100%" stop-color="#fff4d6" stop-opacity="0"/>
+    </linearGradient>
+  </defs>
+
+  <rect width="120" height="280" fill="url(#lava-bg)"/>
+  <circle cx="62" cy="176" r="80" fill="url(#lava-core1)"/>
+  <circle cx="46" cy="112" r="56" fill="url(#lava-core2)"/>
+  <circle cx="76" cy="240" r="60" fill="url(#lava-core3)"/>
+
+  <path d="M100 72 C104 106, 48 122, 34 156 C20 190, 96 202, 86 244 C81 264, 62 274, 48 286 L12 286 C26 258, 52 246, 56 224 C62 192, -4 176, 12 138 C24 108, 70 96, 70 72 Z" fill="url(#lava-river)"/>
+  <path d="M84 78 C84 108, 34 126, 26 156 C18 186, 80 202, 72 238 C68 258, 48 270, 34 286" fill="none" stroke="#fff6cc" stroke-opacity="0.72" stroke-width="2" stroke-linecap="round"/>
+
+  <path d="M-4 136 C20 124, 44 134, 66 154 C88 174, 108 174, 124 162 L124 206 C96 218, 70 204, 46 184 C24 166, 6 168, -4 176 Z" fill="url(#lava-crust2)"/>
+  <path d="M-4 136 C20 124, 44 134, 66 154 C88 174, 108 174, 124 162" fill="none" stroke="url(#lava-rim)" stroke-width="1.8"/>
+
+  <path d="M-4 204 C26 188, 56 196, 76 222 C90 240, 106 248, 124 238 L124 284 L-4 284 Z" fill="url(#lava-crust1)"/>
+  <path d="M-4 204 C26 188, 56 196, 76 222 C90 240, 106 248, 124 238" fill="none" stroke="url(#lava-rim)" stroke-width="2"/>
+
+  <g>
+    <ellipse cx="88" cy="108" rx="6.5" ry="10.5" transform="rotate(14 88 108)" fill="#ffae3d" fill-opacity="0.78"/>
+    <ellipse cx="87" cy="106" rx="2.6" ry="4.5" transform="rotate(14 87 106)" fill="#fff3c2" fill-opacity="0.82"/>
+    <ellipse cx="28" cy="184" rx="5.5" ry="8.5" transform="rotate(-18 28 184)" fill="#ff942e" fill-opacity="0.82"/>
+    <circle cx="27" cy="182" r="2.1" fill="#ffedb0" fill-opacity="0.84"/>
+    <circle cx="38" cy="144" r="2.1" fill="#ffe9a1" fill-opacity="0.86"/>
+    <circle cx="82" cy="176" r="1.7" fill="#ffde85" fill-opacity="0.8"/>
+    <circle cx="44" cy="84" r="1.4" fill="#ffc466" fill-opacity="0.7"/>
+    <circle cx="74" cy="134" r="1.2" fill="#fff2c2" fill-opacity="0.76"/>
+  </g>
+
+  <path d="M9 228 L9 13 Q9 9 13 9 L107 9 Q111 9 111 13 L111 228" fill="none" stroke="url(#lava-frame)" stroke-width="1"/>
+  <path d="M44 22 L55 22 M65 22 L76 22" stroke="#ffedd0" stroke-opacity="0.46" stroke-width="0.9" stroke-linecap="round"/>
+  <path d="M60 19.6 L62.4 22 L60 24.4 L57.6 22 Z" fill="#ffedd0" fill-opacity="0.78"/>
+
+  <g fill="none" stroke="#fff3d6">
+    <path d="M60 36 L70 48 L60 60 L50 48 Z" stroke-width="1.25" stroke-opacity="0.9"/>
+    <path d="M60 42.5 C62.8 46.2, 63.4 49.4, 60 52.5 C56.6 49.4, 57.2 46.2, 60 42.5 Z" fill="#ffebb3" fill-opacity="0.95" stroke="none"/>
+  </g>
+
+  <g>
+    <line x1="60" y1="76" x2="60" y2="182" stroke="url(#lava-spine)" stroke-width="1" stroke-dasharray="2.5 3"/>
+    <line x1="56" y1="76" x2="64" y2="76" stroke="#fff4d6" stroke-opacity="0.54" stroke-width="0.9"/>
+    <line x1="56" y1="182" x2="64" y2="182" stroke="#fff4d6" stroke-opacity="0.54" stroke-width="0.9"/>
+    <path d="M60 102 L62.4 104.4 L60 106.8 L57.6 104.4 Z" fill="#fff5d9" fill-opacity="0.88"/>
+    <circle cx="60" cy="129" r="1.6" fill="#fff5d9" fill-opacity="0.82"/>
+    <path d="M60 151.2 L62.4 153.6 L60 156 L57.6 153.6 Z" fill="#fff5d9" fill-opacity="0.88"/>
+  </g>
+
+  <g fill="none" stroke="#fff3d6" stroke-linecap="round">
+    <circle cx="60" cy="206" r="3.4" fill="#ffedb8" fill-opacity="0.94" stroke="none"/>
+    <path d="M49 213 L71 213" stroke-width="1.25" stroke-opacity="0.84"/>
+    <path d="M53 217 L67 217" stroke-width="1" stroke-opacity="0.58"/>
+  </g>
+</svg>

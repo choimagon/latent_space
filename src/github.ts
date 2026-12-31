@@ -7,7 +7,10 @@ export const tokenHelp = 'https://docs.github.com/ko/authentication/keeping-your
 export class GitHubAccessError extends Error {}
 
 export function toBase64(text: string) {
-  const bytes = new TextEncoder().encode(text)
+  return encodeBytes(new TextEncoder().encode(text))
+}
+function encodeBytes(bytes:Uint8Array) {
+  if ('toBase64' in bytes && typeof bytes.toBase64 === 'function') return bytes.toBase64() as string
   let binary = ''
   for (let i = 0; i < bytes.length; i += 8192) {
     binary += String.fromCharCode(...bytes.subarray(i, i + 8192))
@@ -83,12 +86,53 @@ export async function connect(token: string) {
 export async function savePost(token: string, post: Post): Promise<Post> {
   const error = validatePost(post)
   if (error) throw new Error(error)
-  const result = await request(token, '/contents/posts/' + post.id + '.md', 'PUT', {
-    branch: 'main', content: toBase64(serialize(post)), sha: post.sha,
-    message: (post.sha ? '글 수정 · ' : '새 글 · ') + post.title,
+  const message = (post.sha ? '글 수정 · ' : '새 글 · ') + post.title
+  const path = 'posts/' + post.id + '.md'
+  if (post.body.includes('./images/')) {
+    const {photoNames} = await import('./markup')
+    const names = photoNames(post.body)
+    if (names.length) return commitPhotos(token,post,path,message,names)
+  }
+  const result = await request(token, '/contents/' + path, 'PUT', {
+    branch: 'main', content: toBase64(serialize(post)), sha: post.sha, message,
   })
   if (!result.content?.sha) throw new Error('저장 결과를 확인할 수 없어요. GitHub에서 최신 커밋을 확인해 주세요.')
   return {...post, sha: result.content.sha}
+}
+
+// Publish the article and all new photos with one non-forced update of main.
+// Validate the article version against the very same tree we will extend.
+async function commitPhotos(token:string, post:Post, path:string, message:string, names:string[]) {
+  const {localPhoto} = await import('./photos')
+  const head = await request(token,'/commits/main?per_page=1')
+  const base = head.commit?.tree?.sha
+  if (!head.sha || !base) throw new Error('GitHub에서 기준 커밋을 확인하지 못했어요.')
+  const snapshot = await request(token,'/git/trees/' + base + '?recursive=1')
+  if (snapshot.truncated || !Array.isArray(snapshot.tree)) throw new Error('저장소의 전체 파일 목록을 확인하지 못했어요.')
+  const files = new Map((snapshot.tree as TreeEntry[]).filter(e=>e.type==='blob').map(e=>[e.path,e.sha]))
+  if (files.get(path) !== post.sha) throw new Error('저장소의 글이 바뀌었어요. 초안을 내려받고 최신 글을 확인해 주세요.')
+  const tree = []
+  async function blob(path:string,content:string,encoding:string) {
+    const result = await request(token,'/git/blobs','POST',{content,encoding})
+    if (!result.sha) throw new Error('GitHub에 파일을 저장하지 못했어요.')
+    return {path, mode:'100644', type:'blob', sha:result.sha as string}
+  }
+  for (const name of names) {
+    const imagePath = 'posts/images/' + name
+    if (files.has(imagePath)) continue
+    const photo = await localPhoto(name).catch(()=>undefined)
+    if (!photo) throw new Error('이 브라우저에서 첨부한 사진을 찾을 수 없어요. 사진을 다시 넣어 주세요.')
+    tree.push(await blob(imagePath,encodeBytes(new Uint8Array(photo.bytes)),'base64'))
+  }
+  const article = await blob(path,serialize(post),'utf-8')
+  tree.push(article)
+  const next = await request(token,'/git/trees','POST',{base_tree:base,tree})
+  if (!next.sha) throw new Error('저장할 파일 목록을 확인하지 못했어요.')
+  const commit = await request(token,'/git/commits','POST',{message,tree:next.sha,parents:[head.sha]})
+  if (!commit.sha) throw new Error('GitHub에서 새 커밋을 만들지 못했어요.')
+  const ref = await request(token,'/git/refs/heads/main','PATCH',{sha:commit.sha,force:false})
+  if (ref.object?.sha !== commit.sha) throw new Error('저장 결과를 확인할 수 없어요. GitHub에서 최신 커밋을 확인해 주세요.')
+  return {...post,sha:article.sha}
 }
 
 export async function deletePost(token: string, post: Post) {

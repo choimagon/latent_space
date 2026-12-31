@@ -1,0 +1,99 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 120 280" width="120" height="280">
+  <defs>
+    <linearGradient id="nebula-bg" x1="50%" y1="0%" x2="50%" y2="100%">
+      <stop offset="0%" stop-color="#1b1959"/>
+      <stop offset="28%" stop-color="#2e277d"/>
+      <stop offset="56%" stop-color="#5344b0"/>
+      <stop offset="82%" stop-color="#8778e3"/>
+      <stop offset="100%" stop-color="#1d1852"/>
+    </linearGradient>
+    <radialGradient id="nebula-g1" cx="62" cy="146" r="80" gradientUnits="userSpaceOnUse">
+      <stop offset="0%" stop-color="#d8ccff" stop-opacity="0.54"/>
+      <stop offset="50%" stop-color="#7a6be0" stop-opacity="0.26"/>
+      <stop offset="100%" stop-color="#2a2475" stop-opacity="0"/>
+    </radialGradient>
+    <radialGradient id="nebula-g2" cx="32" cy="196" r="58" gradientUnits="userSpaceOnUse">
+      <stop offset="0%" stop-color="#8ad6ff" stop-opacity="0.38"/>
+      <stop offset="100%" stop-color="#2e277d" stop-opacity="0"/>
+    </radialGradient>
+    <linearGradient id="nebula-v1" x1="15%" y1="0%" x2="85%" y2="100%">
+      <stop offset="0%" stop-color="#d4c7ff" stop-opacity="0.58"/>
+      <stop offset="50%" stop-color="#8090f5" stop-opacity="0.48"/>
+      <stop offset="100%" stop-color="#312b82" stop-opacity="0.18"/>
+    </linearGradient>
+    <linearGradient id="nebula-v2" x1="85%" y1="0%" x2="15%" y2="100%">
+      <stop offset="0%" stop-color="#a8e5ff" stop-opacity="0.5"/>
+      <stop offset="48%" stop-color="#7062d4" stop-opacity="0.62"/>
+      <stop offset="100%" stop-color="#1d1952" stop-opacity="0.9"/>
+    </linearGradient>
+    <linearGradient id="nebula-v3" x1="50%" y1="0%" x2="50%" y2="100%">
+      <stop offset="0%" stop-color="#5849b8" stop-opacity="0.84"/>
+      <stop offset="60%" stop-color="#282269" stop-opacity="0.94"/>
+      <stop offset="100%" stop-color="#13103b"/>
+    </linearGradient>
+    <linearGradient id="nebula-thread" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%" stop-color="#b3e3ff" stop-opacity="0.28"/>
+      <stop offset="50%" stop-color="#f5f0ff" stop-opacity="0.9"/>
+      <stop offset="100%" stop-color="#c2b5ff" stop-opacity="0.32"/>
+    </linearGradient>
+    <linearGradient id="nebula-frame" x1="50%" y1="0%" x2="50%" y2="100%">
+      <stop offset="0%" stop-color="#f2eeff" stop-opacity="0.4"/>
+      <stop offset="72%" stop-color="#d6ccff" stop-opacity="0.24"/>
+      <stop offset="100%" stop-color="#d6ccff" stop-opacity="0"/>
+    </linearGradient>
+    <linearGradient id="nebula-spine" x1="50%" y1="0%" x2="50%" y2="100%">
+      <stop offset="0%" stop-color="#f5f2ff" stop-opacity="0"/>
+      <stop offset="16%" stop-color="#f5f2ff" stop-opacity="0.68"/>
+      <stop offset="84%" stop-color="#f5f2ff" stop-opacity="0.68"/>
+      <stop offset="100%" stop-color="#f5f2ff" stop-opacity="0"/>
+    </linearGradient>
+  </defs>
+
+  <rect width="120" height="280" fill="url(#nebula-bg)"/>
+  <circle cx="62" cy="146" r="80" fill="url(#nebula-g1)"/>
+  <circle cx="32" cy="196" r="58" fill="url(#nebula-g2)"/>
+
+  <path d="M-4 102 C32 94, 58 118, 86 138 C104 150, 114 162, 124 176 L124 226 C94 214, 70 190, 42 168 C22 152, 6 146, -4 148 Z" fill="url(#nebula-v1)"/>
+  <path d="M-4 102 C32 94, 58 118, 86 138 C104 150, 114 162, 124 176" fill="none" stroke="url(#nebula-thread)" stroke-width="1.6" opacity="0.86"/>
+  <path d="M-4 114 C30 108, 56 130, 84 150 C102 162, 114 174, 124 188" fill="none" stroke="#b3e5ff" stroke-opacity="0.46" stroke-width="0.95"/>
+
+  <path d="M124 96 C92 104, 64 134, 34 164 C16 182, 4 192, -4 198 L-4 284 L124 284 Z" fill="url(#nebula-v2)"/>
+  <path d="M124 96 C92 104, 64 134, 34 164 C16 182, 4 192, -4 198" fill="none" stroke="url(#nebula-thread)" stroke-width="1.7" opacity="0.9"/>
+  <path d="M124 108 C92 118, 66 146, 38 176 C20 194, 6 204, -4 210" fill="none" stroke="#e0d6ff" stroke-opacity="0.48" stroke-width="0.95"/>
+
+  <path d="M-4 236 C28 220, 62 212, 94 228 C108 236, 118 242, 124 240 L124 284 L-4 284 Z" fill="url(#nebula-v3)"/>
+  <path d="M-4 236 C28 220, 62 212, 94 228 C108 236, 118 242, 124 240" fill="none" stroke="#d4c7ff" stroke-opacity="0.56" stroke-width="1.35"/>
+
+  <g>
+    <circle cx="26" cy="36" r="1.35" fill="#f5f2ff" opacity="0.76"/>
+    <circle cx="94" cy="34" r="1.05" fill="#c7ecff" opacity="0.7"/>
+    <circle cx="88" cy="82" r="1.45" fill="#f5f2ff" opacity="0.82"/>
+    <circle cx="34" cy="96" r="1.25" fill="#c7ecff" opacity="0.76"/>
+    <circle cx="78" cy="134" r="1.65" fill="#ffffff" opacity="0.9"/>
+    <circle cx="44" cy="158" r="1.45" fill="#cff0ff" opacity="0.86"/>
+    <circle cx="24" cy="186" r="1.5" fill="#f5f2ff" opacity="0.8"/>
+    <circle cx="92" cy="196" r="1.15" fill="#e0d6ff" opacity="0.7"/>
+    <circle cx="68" cy="218" r="1.25" fill="#c7ecff" opacity="0.72"/>
+  </g>
+
+  <path d="M9 228 L9 13 Q9 9 13 9 L107 9 Q111 9 111 13 L111 228" fill="none" stroke="url(#nebula-frame)" stroke-width="1"/>
+  <path d="M44 22 L55 22 M65 22 L76 22" stroke="#f2eeff" stroke-opacity="0.46" stroke-width="0.9" stroke-linecap="round"/>
+  <path d="M60 19.6 L62.4 22 L60 24.4 L57.6 22 Z" fill="#f2eeff" fill-opacity="0.78"/>
+
+  <g fill="none" stroke="#f5f2ff">
+    <ellipse cx="60" cy="48" rx="11.5" ry="5.2" transform="rotate(-24 60 48)" stroke-width="1.15" stroke-opacity="0.86"/>
+    <ellipse cx="60" cy="48" rx="11.5" ry="5.2" transform="rotate(24 60 48)" stroke-width="1.15" stroke-opacity="0.64"/>
+    <circle cx="60" cy="48" r="2.2" fill="#ffffff" fill-opacity="0.96" stroke="none"/>
+  </g>
+
+  <g>
+    <line x1="60" y1="76" x2="60" y2="182" stroke="url(#nebula-spine)" stroke-width="1" stroke-dasharray="2.5 3"/>
+    <line x1="56" y1="76" x2="64" y2="76" stroke="#f5f2ff" stroke-opacity="0.54" stroke-width="0.9"/>
+    <line x1="56" y1="182" x2="64" y2="182" stroke="#f5f2ff" stroke-opacity="0.54" stroke-width="0.9"/>
+    <path d="M60 102 L62.4 104.4 L60 106.8 L57.6 104.4 Z" fill="#f5f2ff" fill-opacity="0.88"/>
+    <circle cx="60" cy="129" r="1.6" fill="#f5f2ff" fill-opacity="0.82"/>
+    <path d="M60 151.2 L62.4 153.6 L60 156 L57.6 153.6 Z" fill="#f5f2ff" fill-opacity="0.88"/>
+  </g>
+
+  <path d="M60 201.5 C60.5 206.3, 61.7 207.5, 66.5 208 C61.7 208.5, 60.5 209.7, 60 214.5 C59.5 209.7, 58.3 208.5, 53.5 208 C58.3 207.5, 59.5 206.3, 60 201.5 Z" fill="#f7f4ff" fill-opacity="0.94"/>
+</svg>

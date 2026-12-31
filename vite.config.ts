@@ -1,11 +1,12 @@
 import { defineConfig, type Plugin } from 'vite'
 import react from '@vitejs/plugin-react'
-import { mkdirSync, readFileSync, writeFileSync } from 'node:fs'
+import { copyFileSync, mkdirSync, readFileSync, writeFileSync } from 'node:fs'
 import { readPosts } from './scripts/content.ts'
-import { excerpt, site } from './src/model.ts'
+import { covers, excerpt, site } from './src/model.ts'
+import { photoNames } from './src/markup.ts'
 
 const esc = (s: string) => s.replaceAll('&', '&amp;').replaceAll('"', '&quot;').replaceAll('<','&lt;').replaceAll('>','&gt;')
-const csp = "default-src 'self'; script-src 'self'; style-src 'self' 'unsafe-inline'; img-src 'self' data: https:; connect-src 'self' https://api.github.com; base-uri 'none'; object-src 'none'; form-action 'self'"
+const csp = "default-src 'self'; script-src 'self'; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob: https:; connect-src 'self' https://api.github.com https://raw.githubusercontent.com; base-uri 'none'; object-src 'none'; form-action 'self'"
 
 function journal(): Plugin {
   return {
@@ -37,10 +38,14 @@ function journal(): Plugin {
       const shell = readFileSync('dist/index.html', 'utf8')
       const posts = readPosts()
       const urls = [site]
+      const photos = new Set(posts.flatMap(post=>photoNames(post.body)))
+      if (photos.size) mkdirSync('dist/posts/images', {recursive:true})
+      for (const name of photos) copyFileSync('posts/images/'+name,'dist/posts/images/'+name)
       for (const post of posts) {
         const path = 'p/' + post.id + '/'
         const url = site + path
-        const image = post.cover === 'none' ? 'latent-space-card.png' : post.cover + '.webp'
+        const art = covers[post.cover].art
+        const image = art ? 'bookmarks/' + art + '-card.png' : 'latent-space-card.png'
         const html = shell
           .replace('<title>Latent Space</title>', () => '<title>' + esc(post.title) + ' · Latent Space</title>')
           .replace('property="og:title" content="Latent Space"', () => 'property="og:title" content="' + esc(post.title) + '"')
@@ -59,6 +64,7 @@ function journal(): Plugin {
       for (const family of ['manrope', 'pretendard']) {
         writeFileSync('dist/' + family + '-license.txt',readFileSync('node_modules/@fontsource-variable/' + family + '/LICENSE'))
       }
+      copyFileSync('node_modules/katex/LICENSE', 'dist/katex-license.txt')
     },
   }
 }

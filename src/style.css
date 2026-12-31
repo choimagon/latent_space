@@ -17,6 +17,7 @@
   --accent-ink: #08251c;
   --accent-faint: #72debf14;
   --accent-line: #72debf50;
+  --tag-hash: #ffad66;
   --english: 'Manrope Variable', 'Pretendard Variable', sans-serif;
   --max: 1140px;
   --gutter: clamp(28px, 5vw, 76px);
@@ -48,6 +49,7 @@ input::placeholder, textarea::placeholder {color:#859092;opacity:1}
 img { display:block; object-fit:cover }
 svg { vertical-align:middle; flex-shrink:0; stroke-width:1.75 }
 ::selection {background:#286851; color:white}
+.tag-hash {color:var(--tag-hash);font-weight:760;letter-spacing:.045em}
 .wrap { width:min(var(--max), calc(100% - var(--gutter)*2)); margin-inline:auto }
 .narrow { width:min(790px, calc(100% - var(--gutter)*2)); margin-inline:auto }
 .primary, .secondary, .danger {

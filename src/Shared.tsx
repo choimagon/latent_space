@@ -4,7 +4,7 @@ import {
   FilePenLine, FileText, FlaskConical, KeyRound, Link2Off, Menu, PenLine,
   Search, Trash2, X, Globe2, ExternalLink, BookOpen, LockKeyhole, RefreshCw,
 } from 'lucide-react'
-import { categoryLink, draftLink, github, isDay, labelDate, postLink, repo, searchPosts, shortDate, type Cover, type Post, tagLink } from './model'
+import { categoryLink, covers, draftLink, github, isDay, labelDate, postLink, repo, searchPosts, shortDate, type Cover, type Post, tagLink } from './model'
 import { connect, GitHubAccessError, tokenURL, tokenHelp } from './github'
 import { assets, useJournal, type Panel } from './context'
 import { getDrafts, setDraft } from './storage'
@@ -79,15 +79,19 @@ export function BookmarkButton({post, withText = false}: {post: Post, withText?:
     <Bookmark size={18} fill={selected ? 'currentColor' : 'none'}/>{withText && '북마크'}
   </button>
 }
+export function TagName({tag}: {tag:string}) {
+  return <span className="tag-name"><span className="tag-hash">#</span>{tag}</span>
+}
 export function Tags({post}: {post: Post}) {
   if (!post.tags.length) return null
-  return <div className="tags">{post.tags.map(t => <a href={tagLink(t)} key={t}>#{t}</a>)}</div>
+  return <div className="tags">{post.tags.map(t => <a href={tagLink(t)} key={t}><TagName tag={t}/></a>)}</div>
 }
 
 export function CoverArt({cover, lazy = false}: {cover: Cover, lazy?: boolean}) {
-  if (cover === 'none') return null
+  const art = covers[cover].art
+  if (!art) return null
   return <span className="entry-art" data-cover={cover} aria-hidden="true">
-    <img className="article-art" src={assets + cover + '.webp'} alt="" loading={lazy ? 'lazy' : 'eager'}/>
+    <img className="article-art" src={assets + 'bookmarks/' + art + '.svg'} width="120" height="280" alt="" loading={lazy ? 'lazy' : 'eager'}/>
   </span>
 }
 
@@ -243,7 +247,9 @@ export function GitDialog({action, title, file, onAccept, close}: {
         <p>토큰 없이 GitHub 웹에서 새 글을 올릴 수 있습니다.</p>
         <ol>
           <li>아래 버튼으로 <b>{file.name}</b> 파일을 내려받으세요.</li>
-          <li>GitHub에 로그인하고 <b>posts</b> 폴더의 업로드 창에 이 파일을 추가하세요.</li>
+          <li>{file.name.endsWith('.zip')
+            ? <>압축을 풀고 <b>posts</b> 업로드 창에 Markdown 파일과 <b>images</b> 폴더를 함께 넣으세요.</>
+            : <>GitHub에 로그인하고 <b>posts</b> 폴더의 업로드 창에 이 파일을 추가하세요.</>}</li>
           <li>파일 이름을 유지하고 <b>Commit changes</b>를 눌러 저장하세요. 배포 후 글을 확인할 때까지 이 브라우저에 초안이 남습니다.</li>
         </ol>
         <button type="button" className="secondary" onClick={file.download}><Download size={16}/>글 파일 내려받기</button>

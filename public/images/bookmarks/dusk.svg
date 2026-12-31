@@ -1,0 +1,103 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 120 280" width="120" height="280">
+  <defs>
+    <linearGradient id="dusk-bg" x1="50%" y1="0%" x2="50%" y2="100%">
+      <stop offset="0%" stop-color="#32194f"/>
+      <stop offset="26%" stop-color="#5c2863"/>
+      <stop offset="50%" stop-color="#a8416c"/>
+      <stop offset="72%" stop-color="#e37962"/>
+      <stop offset="88%" stop-color="#f7bc88"/>
+      <stop offset="100%" stop-color="#3e1e4f"/>
+    </linearGradient>
+    <radialGradient id="dusk-halo" cx="60" cy="138" r="66" gradientUnits="userSpaceOnUse">
+      <stop offset="0%" stop-color="#ffebd0" stop-opacity="0.72"/>
+      <stop offset="44%" stop-color="#f79e79" stop-opacity="0.34"/>
+      <stop offset="100%" stop-color="#782c61" stop-opacity="0"/>
+    </radialGradient>
+    <radialGradient id="dusk-sun" cx="60" cy="134" r="13" gradientUnits="userSpaceOnUse">
+      <stop offset="0%" stop-color="#fff9eb"/>
+      <stop offset="68%" stop-color="#ffd5a1"/>
+      <stop offset="100%" stop-color="#f59870"/>
+    </radialGradient>
+    <linearGradient id="dusk-r1" x1="50%" y1="0%" x2="50%" y2="100%">
+      <stop offset="0%" stop-color="#bf5876" stop-opacity="0.68"/>
+      <stop offset="55%" stop-color="#66295c" stop-opacity="0.82"/>
+      <stop offset="100%" stop-color="#321745" stop-opacity="0.92"/>
+    </linearGradient>
+    <linearGradient id="dusk-r2" x1="50%" y1="0%" x2="50%" y2="100%">
+      <stop offset="0%" stop-color="#87386b" stop-opacity="0.82"/>
+      <stop offset="58%" stop-color="#461e54" stop-opacity="0.92"/>
+      <stop offset="100%" stop-color="#241238" stop-opacity="0.98"/>
+    </linearGradient>
+    <linearGradient id="dusk-r3" x1="50%" y1="0%" x2="50%" y2="100%">
+      <stop offset="0%" stop-color="#57265c" stop-opacity="0.9"/>
+      <stop offset="100%" stop-color="#1d0f30"/>
+    </linearGradient>
+    <linearGradient id="dusk-r4" x1="50%" y1="0%" x2="50%" y2="100%">
+      <stop offset="0%" stop-color="#381947" stop-opacity="0.96"/>
+      <stop offset="100%" stop-color="#170c29"/>
+    </linearGradient>
+    <linearGradient id="dusk-rim" x1="0%" y1="50%" x2="100%" y2="50%">
+      <stop offset="0%" stop-color="#f7b292" stop-opacity="0.24"/>
+      <stop offset="50%" stop-color="#ffebd1" stop-opacity="0.88"/>
+      <stop offset="100%" stop-color="#f7b292" stop-opacity="0.24"/>
+    </linearGradient>
+    <linearGradient id="dusk-frame" x1="50%" y1="0%" x2="50%" y2="100%">
+      <stop offset="0%" stop-color="#fff4e8" stop-opacity="0.4"/>
+      <stop offset="72%" stop-color="#ffdcc2" stop-opacity="0.24"/>
+      <stop offset="100%" stop-color="#ffdcc2" stop-opacity="0"/>
+    </linearGradient>
+    <linearGradient id="dusk-spine" x1="50%" y1="0%" x2="50%" y2="100%">
+      <stop offset="0%" stop-color="#fff6ec" stop-opacity="0"/>
+      <stop offset="16%" stop-color="#fff6ec" stop-opacity="0.64"/>
+      <stop offset="84%" stop-color="#fff6ec" stop-opacity="0.64"/>
+      <stop offset="100%" stop-color="#fff6ec" stop-opacity="0"/>
+    </linearGradient>
+  </defs>
+
+  <rect width="120" height="280" fill="url(#dusk-bg)"/>
+  <circle cx="60" cy="138" r="66" fill="url(#dusk-halo)"/>
+
+  <path d="M-4 94 C28 84, 58 88, 92 78 C108 74, 118 76, 124 80 L124 102 C96 96, 62 104, 28 108 C10 110, 0 108, -4 106 Z" fill="#fab99e" fill-opacity="0.24"/>
+  <circle cx="60" cy="138" r="12" fill="url(#dusk-sun)"/>
+
+  <path d="M-4 150 C22 140, 46 138, 72 146 C94 154, 110 156, 124 150 L124 284 L-4 284 Z" fill="url(#dusk-r1)"/>
+  <path d="M-4 150 C22 140, 46 138, 72 146 C94 154, 110 156, 124 150" fill="none" stroke="url(#dusk-rim)" stroke-width="1.6" opacity="0.86"/>
+
+  <path d="M-4 182 C24 186, 52 162, 86 168 C104 171, 114 178, 124 182 L124 284 L-4 284 Z" fill="url(#dusk-r2)"/>
+  <path d="M-4 182 C24 186, 52 162, 86 168 C104 171, 114 178, 124 182" fill="none" stroke="#fac4a5" stroke-opacity="0.56" stroke-width="1.35"/>
+
+  <path d="M-4 206 C20 194, 46 196, 72 212 C94 224, 110 226, 124 220 L124 284 L-4 284 Z" fill="url(#dusk-r3)"/>
+  <path d="M-4 206 C20 194, 46 196, 72 212 C94 224, 110 226, 124 220" fill="none" stroke="#e6afd0" stroke-opacity="0.42" stroke-width="1.25"/>
+
+  <path d="M-4 244 C26 230, 58 224, 92 238 C108 244, 116 248, 124 244 L124 284 L-4 284 Z" fill="url(#dusk-r4)"/>
+  <path d="M-4 244 C26 230, 58 224, 92 238 C108 244, 116 248, 124 244" fill="none" stroke="#d19cc7" stroke-opacity="0.36" stroke-width="1.05"/>
+
+  <g fill="#fff4e8">
+    <circle cx="24" cy="34" r="1.15" opacity="0.66"/>
+    <circle cx="96" cy="40" r="1.35" opacity="0.72"/>
+    <circle cx="88" cy="70" r="0.95" opacity="0.54"/>
+  </g>
+
+  <path d="M9 228 L9 13 Q9 9 13 9 L107 9 Q111 9 111 13 L111 228" fill="none" stroke="url(#dusk-frame)" stroke-width="1"/>
+  <path d="M44 22 L55 22 M65 22 L76 22" stroke="#fff4e8" stroke-opacity="0.46" stroke-width="0.9" stroke-linecap="round"/>
+  <path d="M60 19.6 L62.4 22 L60 24.4 L57.6 22 Z" fill="#fff4e8" fill-opacity="0.78"/>
+
+  <g fill="none" stroke="#fff6ec" stroke-linecap="round">
+    <path d="M51 52 A9 9 0 0 1 69 52" stroke-width="1.4" stroke-opacity="0.92"/>
+    <line x1="46.5" y1="52" x2="73.5" y2="52" stroke-width="1.15" stroke-opacity="0.8"/>
+    <circle cx="60" cy="38.5" r="1.45" fill="#fff6ec" fill-opacity="0.9" stroke="none"/>
+  </g>
+
+  <g>
+    <line x1="60" y1="76" x2="60" y2="182" stroke="url(#dusk-spine)" stroke-width="1" stroke-dasharray="2.5 3"/>
+    <line x1="56" y1="76" x2="64" y2="76" stroke="#fff6ec" stroke-opacity="0.54" stroke-width="0.9"/>
+    <line x1="56" y1="182" x2="64" y2="182" stroke="#fff6ec" stroke-opacity="0.54" stroke-width="0.9"/>
+    <path d="M60 102 L62.4 104.4 L60 106.8 L57.6 104.4 Z" fill="#fff7ee" fill-opacity="0.86"/>
+    <path d="M60 154 L62.4 156.4 L60 158.8 L57.6 156.4 Z" fill="#fff7ee" fill-opacity="0.86"/>
+  </g>
+
+  <g fill="none" stroke="#fff6ec" stroke-linecap="round" stroke-linejoin="round">
+    <path d="M49 214 L56.5 204.5 L61.5 210.5 L65 206.5 L71 214" stroke-width="1.35" stroke-opacity="0.9"/>
+    <line x1="48" y1="217" x2="72" y2="217" stroke-width="0.95" stroke-opacity="0.56"/>
+  </g>
+</svg>

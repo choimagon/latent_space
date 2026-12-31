@@ -6,7 +6,7 @@ import { zoom, zoomIdentity, zoomTransform, type D3ZoomEvent } from 'd3-zoom'
 import { useJournal } from './context'
 import { shortDate, tagLink } from './model'
 import { labelPositions, layout, makeGraph, type Graph, type GraphNode, type Point } from './graph'
-import { Empty } from './Shared'
+import { Empty, TagName } from './Shared'
 import './graph.css'
 
 type Highlight = (node?:GraphNode)=>void
@@ -86,7 +86,9 @@ function GraphView({graph, focus, highlight, matches}: {
             <circle r={Math.max(radius+6,15)} fill="transparent"/>
             <circle className="halo" r={radius+5}/>
             <circle className="dot" r={radius+(active ? 1.5 : 0)}/>
-            {label && <text x={label.x} y={label.y} dy=".34em" textAnchor="middle">{label.text}</text>}
+            {label && <text x={label.x} y={label.y} dy=".34em" textAnchor="middle">
+              {kind==='tag' && <tspan className="tag-hash">#</tspan>}{label.text}
+            </text>}
           </g>
         </a>
       })}
@@ -96,7 +98,8 @@ function GraphView({graph, focus, highlight, matches}: {
       <button className="icon-btn" onClick={()=>scale(1.25)} disabled={view.k>=5} title="확대" aria-label="확대"><Plus size={16}/></button>
       <button className="icon-btn" onClick={reset} title="처음 위치로" aria-label="처음 위치로"><Scan size={17}/></button>
     </div>
-    {focus && <div className="graph-caption">{focus.kind==='tag' ? '#'+focus.label+' · 글 '+focus.neighbors.length+'개' : focus.label}</div>}
+    {focus && <div className="graph-caption">{focus.kind==='tag'
+      ? <><TagName tag={focus.label}/> · 글 {focus.neighbors.length}개</> : focus.label}</div>}
   </div>
 }
 
@@ -136,7 +139,7 @@ export default function TagGraph() {
       <aside className="graph-sidebar" aria-label="태그 탐색" key={route.value}>
         {selected ? <>
           <a href="#/tags" className="graph-back"><ArrowLeft size={15}/>전체 태그</a>
-          <h2>#{selected.label} <small>{selected.neighbors.length}</small></h2>
+          <h2><TagName tag={selected.label}/> <small>{selected.neighbors.length}</small></h2>
           <div className="linked-articles">
             {selected.neighbors.map(i=>{
               const node = graph.nodes[i]
@@ -149,7 +152,7 @@ export default function TagGraph() {
           {related.size>1 && <>
             <h3>함께 쓰인 태그</h3>
             <div className="related-tags">{graph.topics.filter(t=>t!==selected && related.has(t.index)).map(t=>
-              <a key={t.href} href={t.href}>#{t.label}</a>)}</div>
+              <a key={t.href} href={t.href}><TagName tag={t.label}/></a>)}</div>
           </>}
         </> : <>
           <div className="topic-search">

@@ -37,8 +37,10 @@
   font:480 12px 'Pretendard Variable',sans-serif;fill:var(--soft);
   paint-order:stroke;stroke:var(--canvas);stroke-width:5;stroke-linejoin:round;
 }
-.graph-node.tag text {font-weight:630; font-size:13px; fill:var(--accent-light)}
-.graph-node.active text {font-weight:670;fill:var(--white)}
+.graph-node.tag text {font-weight:630; font-size:13px; fill:var(--accent)}
+.graph-node.tag .tag-hash {fill:currentColor}
+.graph-node.tag.active text {font-weight:700;fill:var(--accent-light)}
+.graph-node.post.active text {font-weight:670;fill:var(--white)}
 .graph-controls {position:absolute;right:14px;bottom:14px;display:flex;gap:2px; padding:3px; background:var(--surface); border-radius:10px;border:1px solid var(--bolder)}
 .graph-controls .icon-btn {color:var(--body)}
 .graph-caption {position:absolute;left:15px;bottom:16px;max-width:calc(100% - 160px);padding:9px 12px;font-size:13px;color:var(--white);background:var(--hover);pointer-events:none;border-radius:8px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
@@ -49,7 +51,7 @@
 .topic-search input::-webkit-search-cancel-button {display:none}
 .topic-search .icon-btn {margin-right:-6px}
 .topic-list a {display:flex;align-items:center;gap:9px;padding:10px 11px;color:var(--body);font-size:15px;font-weight:510;border-radius:8px;overflow-wrap:anywhere}
-.topic-list svg {color:var(--accent)}
+.topic-list svg {color:var(--tag-hash);stroke-width:2.1}
 .topic-list a span {margin-left:auto;font:540 13px var(--english);color:var(--muted)}
 .topic-list a:hover, .topic-list a.active {color:var(--accent-light);background-color:var(--accent-faint)}
 .topic-list .muted {padding:8px}

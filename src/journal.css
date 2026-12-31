@@ -43,7 +43,7 @@
 .feed {grid-area:articles; min-width:0; scroll-margin-top:24px}
 .feed-bar { display:flex; align-items:center; min-height:50px; border-bottom:1px solid var(--line);padding-bottom:16px; gap:7px }
 .feed-bar h2 { display:flex; align-items:baseline; gap:10px; font-size:23px; font-weight:690; letter-spacing:-.035em; overflow-wrap:anywhere }
-.feed-bar h2 span {font:620 16px/1 var(--english); color:var(--accent);letter-spacing:0}
+.feed-count {font:620 16px/1 var(--english); color:var(--accent);letter-spacing:0}
 .reset { border-radius:50%; height:23px; width:23px; background:var(--hover);color:var(--body) }
 .reset:hover {background:var(--bolder)}
 .feed-tools {display:flex; align-items:center; margin-left:auto; gap:4px; margin-right:-5px}
@@ -61,19 +61,14 @@
 .sort-menu button {width:100%; padding:10px 9px; justify-content:space-between; border-radius:7px }
 .sort-menu button:hover {background-color:var(--hover)}
 .sort-menu button[aria-pressed=true] {color:var(--accent)}
-/* The same crop and swallowtail are used in the list, reader and cover picker. */
+/* Each bookmark already fills the 3:7 frame. Keep its artwork centered. */
 .entry-art {
   display:block; flex:none; align-self:flex-start; aspect-ratio:3/7;
-  padding:1px; border-radius:5px 5px 0 0; background:#ffffff24;
+  border-radius:5px 5px 0 0; overflow:hidden;
   clip-path:polygon(0 0,100% 0,100% 100%,50% 87%,0 100%);
   pointer-events:none;
 }
-.article-art {width:100%; height:100%; object-position:var(--focus) center; clip-path:inherit; border-radius:inherit; transition:filter .2s}
-[data-cover="journal"] {--focus:13%}
-[data-cover="latent"] {--focus:61%}
-[data-cover="peaks"] {--focus:82%}
-[data-cover="library"] {--focus:80%}
-[data-cover="moon"] {--focus:73.6%}
+.article-art {width:100%;height:100%;transition:filter .2s}
 
 .entry {position:relative; display:flex; align-items:center; gap:24px; padding:20px 0; border-bottom:1px solid var(--line)}
 .list-view .entries {--cover-width:60px}
@@ -160,7 +155,7 @@
   .day span[aria-hidden] {width:26px;height:26px}
   .feed-bar {min-height:45px;padding-bottom:12px}
   .feed-bar h2 {font-size:21px;gap:8px}
-  .feed-bar h2 span {font-size:15px}
+  .feed-count {font-size:15px}
   .feed-tools {gap:3px}
   .entry {padding-block:19px;gap:20px}
   .list-view .entries {--cover-width:51px}

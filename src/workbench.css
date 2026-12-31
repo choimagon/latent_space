@@ -82,26 +82,39 @@
 .reader .entry-meta {flex-wrap:wrap; font-size:14px; margin-top:16px}
 .reader .category {font-size:15px}
 .sample {font-size:12px;color:var(--soft); background-color:var(--hover);border-radius:6px;padding:3px 7px}
-.reader h1 {font-size:clamp(30px, 3.2vw, 43px);line-height:1.35; font-weight:710; letter-spacing:-.035em;word-break:keep-all;overflow-wrap:anywhere}
+.reader .article-heading h1 {font-size:clamp(30px, 3.2vw, 43px);line-height:1.35; font-weight:710; letter-spacing:-.035em;word-break:keep-all;overflow-wrap:anywhere}
 .reader .tags {margin-top:14px; font-size:14px}
 .prose {color:#d6dddc; margin-top:36px; font-size:18px; line-height:1.92; font-weight:400; word-break:keep-all; overflow-wrap:anywhere; letter-spacing:-.009em}
 .prose>*+* {margin-top:1.25em}
 .prose :is(h1,h2,h3,h4,h5,h6) {margin:2em 0 .8em; font-weight:670;line-height:1.48; color:var(--white); letter-spacing:-.025em }
-.prose h1 {font-size:1.7em}
-.prose h2 {font-size:1.44em}
-.prose h3 {font-size:1.25em}
+.prose h1,.heading-1 {font-size:1.7em}
+.prose h2,.heading-2 {font-size:1.44em}
+.prose h3,.heading-3 {font-size:1.25em}
+.prose h4,.heading-4 {font-size:1.13em}
+.prose h5,.heading-5 {font-size:1em}
+.prose h6,.heading-6 {font-size:.9em}
 .prose :is(ul,ol) {padding-left:1.5em}
 .prose li+li {margin-top:.4em}
 .prose li::marker {color:var(--accent)}
 .prose blockquote { margin:1.7em 0; padding:13px 22px; color:var(--accent-light); border-left:3px solid var(--accent);background-color:var(--accent-faint); border-radius:0 9px 9px 0}
 .prose blockquote p+p {margin-top:1em}
 .prose a {color:var(--accent-light);text-decoration:underline;text-underline-offset:4px}
-.prose strong {color:var(--white); font-weight:670}
-.prose em {font-synthesis:style}
+.prose strong,.source-strong {color:var(--white); font-weight:670}
+.prose em,.source-emphasis {font-style:italic;font-synthesis:style}
 .prose hr {border:none; border-top:1px solid var(--bolder); margin:2.6em 0}
 .prose img {max-width:100%;height:auto;margin:1.5em auto; border-radius:9px}
 .prose pre {font:14.5px/1.8 ui-monospace,Menlo,monospace;color:#e1edeb; background-color:var(--surface); padding:20px; border:1px solid var(--line); border-radius:11px; overflow-x:auto}
-.prose :not(pre)>code {font-size:.87em; padding:.15em .4em; border-radius:5px;color:var(--accent-light);background:var(--accent-bg)}
+.prose :not(pre)>code,.source-inlineCode {font:.87em ui-monospace,Menlo,monospace;padding:.15em .4em;border-radius:5px;color:var(--accent-light);background:var(--accent-bg)}
+.prose pre {margin-bottom:0;white-space:pre;word-break:normal;overflow-wrap:normal;letter-spacing:normal}
+.prose pre code {font:inherit}
+.hljs-comment,.hljs-quote {color:#9baaa9}
+.hljs-keyword,.hljs-selector-tag,.hljs-tag,.hljs-literal {color:#ffad84}
+.hljs-string,.hljs-regexp,.hljs-addition {color:#a8e6b8}
+.hljs-title,.hljs-attr,.hljs-built_in,.hljs-property {color:#87cefc}
+.hljs-type,.hljs-number,.hljs-attribute,.hljs-variable {color:#ffd992}
+.prose .katex-display {overflow-x:auto;overflow-y:hidden;padding:.24em 0}
+.prose .katex {font-size:1.12em;letter-spacing:normal;word-break:normal;white-space:normal}
+.prose .katex svg {stroke-width:initial}
 .prose .table-wrap {overflow-x:auto}
 .prose table {border-collapse:collapse; width:100%;font-size:.9em}
 .prose th, .prose td {text-align:left; border:1px solid var(--bolder); padding:9px 16px; min-width:6em}
@@ -143,7 +156,32 @@
 .markdown-tools .icon-btn {color:var(--body); width:33px}
 .markdown-tools .icon-btn:hover {color:var(--accent)}
 .markdown-tools span {font:550 12px var(--english);color:var(--muted);margin-left:auto;padding-right:7px}
-.editor-body {flex:1;min-height:330px; width:100%; font-size:17px;line-height:1.85;resize:vertical; padding:23px 2px; color:#dfe6e4;tab-size:2}
+.markdown-tools .add-photo {color:var(--accent)}
+.photo-note {font-size:13px;color:var(--soft);line-height:1.6;word-break:keep-all;margin-bottom:14px}
+.writing-area {flex:1;min-width:0;display:flex;flex-direction:column;padding-block:18px}
+.writing-area .cm-editor {flex:1;min-width:0}
+.writing-area .cm-editor.cm-focused {outline:0}
+.writing-area .cm-scroller {font-family:inherit;font-size:18px;font-weight:400;line-height:1.92;letter-spacing:-.009em;flex:1}
+.writing-area .cm-content.editor-body {width:100%;min-width:0;min-height:300px;align-self:stretch;padding:3px 0;color:#d6dddc;caret-color:var(--accent)}
+.writing-area .cm-line {padding:0 2px;word-break:keep-all;overflow-wrap:anywhere}
+.writing-area .cm-placeholder {color:#859092}
+.writing-area .cm-dropCursor {border-left:2px solid var(--accent)}
+.writing-area .cm-widgetBuffer {display:inline}
+.writing-area .source-heading {font-weight:670;line-height:1.48;color:var(--white);letter-spacing:-.025em;padding-block:.35em .32em}
+.writing-area .source-quote {padding:4px 15px;border-left:3px solid var(--accent);color:var(--accent-light);background:var(--accent-faint)}
+.writing-area .source-list {padding-left:1.5em;position:relative}
+.source-list::before {content:attr(data-marker);position:absolute;left:.1em;color:var(--accent)}
+.source-delete {text-decoration:line-through}
+.source-link {color:var(--accent-light);text-decoration:underline;text-underline-offset:4px}
+.writing-area .source-block {padding:0 18px;background:var(--surface);font:14.5px/1.8 ui-monospace,Menlo,monospace;letter-spacing:normal}
+.writing-area :is(.rendered-block,.rendered-inline) {cursor:text}
+.writing-area .prose {margin:0;white-space:normal;font-size:inherit}
+.writing-area .prose img {margin:0 auto;max-width:100%;cursor:grab}
+.rendered-block {padding:5px 2px;max-width:100%;overflow:hidden}
+.rendered-block .prose pre {margin:0}
+.rendered-block .prose hr {margin:.8em 0}
+.rendered-block .prose .katex-display {margin:.25em 0}
+.rendered-inline {display:inline-block;max-width:100%;vertical-align:baseline}
 .editor-bottom {padding-top:17px; border-top:1px solid var(--line);gap:12px; font-size:13px; flex-wrap:wrap}
 .editor-bottom .draft-state {color:var(--muted)}
 .draft-actions {margin-left:auto; display:flex; align-items:center; gap:10px}
@@ -155,7 +193,7 @@
   .panel {padding:22px}
   .reader {padding:25px 0 48px}
   .reader-nav {margin-bottom:36px; font-size:13px; gap:15px}
-  .reader h1 {font-size:28px;line-height:1.4}
+  .reader .article-heading h1 {font-size:28px;line-height:1.4}
   .article-heading {gap:18px;padding-bottom:23px}
   .article-heading .entry-art {width:57px}
   .reader .entry-meta {font-size:13px;margin-top:12px}
@@ -175,7 +213,8 @@
   .category-picker select {width:128px; padding-right:30px}
   .editor-tags {font-size:16px}
   .editor-title {margin-top:19px}
-  .editor-body {font-size:16px;min-height:290px}
+  .writing-area .cm-scroller {font-size:16.5px;line-height:1.85}
+  .writing-area .cm-content.editor-body {min-height:260px}
   .markdown-tools {gap:3px;justify-content:space-between;padding:6px 8px}
   .markdown-tools span {display:none}
   .cover-selector {gap:7px}
@@ -186,7 +225,7 @@
 @media(max-width:525px) {
   .article-heading {gap:15px}
   .article-heading .entry-art {width:51px}
-  .reader h1 {font-size:clamp(22px,6.3vw,27px)}
+  .reader .article-heading h1 {font-size:clamp(22px,6.3vw,27px)}
   .reader .entry-meta {gap:7px}
   .panel {border-radius:15px;padding:20px}
   .instructions {font-size:13.5px}
@@ -198,7 +237,8 @@
   .editor-head .back {white-space:nowrap}
   .editor-head button svg {display:none}
   .markdown-tools {gap:0;padding:6px 4px}
-  .markdown-tools .icon-btn {width:10.8%}
+  .markdown-tools .icon-btn {width:9%}
+  .markdown-tools .icon-btn svg {width:17px}
   .editor-bottom .draft-state {margin-left:auto}
   .draft-actions {width:100%; gap:7px; margin-top:6px}
   .draft-actions .icon-btn {margin-right:auto}

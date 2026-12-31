@@ -1,3 +1,4 @@
+import {transaction} from './database'
 import { useEffect, useRef, useState } from 'react'
 import { repo } from './model'
 
@@ -9,34 +10,17 @@ const disconnected: Session = {token:'',remembered:false}
 export const canRemember = window.isSecureContext && window.self === window.top && location.protocol !== 'file:'
   && !!crypto.subtle && 'indexedDB' in window
 
-async function transaction<T>(mode:IDBTransactionMode, action:(store:IDBObjectStore)=>IDBRequest<T>) {
-  const db = await new Promise<IDBDatabase>((resolve,reject)=>{
-    const request = indexedDB.open(database,1)
-    request.onupgradeneeded = () => request.result.createObjectStore(table)
-    request.onerror = () => reject(request.error)
-    request.onsuccess = () => resolve(request.result)
-  })
-  try {
-    return await new Promise<T>((resolve,reject)=>{
-      const tx = db.transaction(table,mode)
-      tx.onabort = () => reject(tx.error)
-      const request = action(tx.objectStore(table))
-      tx.oncomplete = () => resolve(request.result)
-    })
-  } finally { db.close() }
-}
-
 // The browser structured-clones the non-exportable key. Code running on the
 // same origin can still use it, so the writer can opt out on shared machines.
 async function remember(token:string) {
   const key = await crypto.subtle.generateKey({name:'AES-GCM',length:256},false,['encrypt','decrypt'])
   const iv = crypto.getRandomValues(new Uint8Array(12))
   const encrypted = await crypto.subtle.encrypt({name:'AES-GCM',iv},key,new TextEncoder().encode(token))
-  await transaction('readwrite',store=>store.put({key,iv,encrypted},repo))
+  await transaction(database,table,'readwrite',store=>store.put({key,iv,encrypted},repo))
 }
 async function readConnection():Promise<Session> {
   if (!canRemember) return disconnected
-  const entry = await transaction<Credential|undefined>('readonly',store=>store.get(repo))
+  const entry = await transaction<Credential|undefined>(database,table,'readonly',store=>store.get(repo))
   if (!entry) return disconnected
   const clear = await crypto.subtle.decrypt({name:'AES-GCM',iv:entry.iv},entry.key,entry.encrypted)
   return {token:new TextDecoder().decode(clear),remembered:true}
@@ -83,7 +67,7 @@ export function useConnection() {
     const save = !!token && keep && canRemember
     try {
       if (save) await remember(token)
-      else if (previous.remembered) await transaction('readwrite',store=>store.delete(repo))
+      else if (previous.remembered) await transaction(database,table,'readwrite',store=>store.delete(repo))
     } catch { success=false }
     if (start!==version.current) return false
     apply({token,remembered:save && success})

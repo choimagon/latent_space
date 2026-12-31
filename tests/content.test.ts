@@ -2,7 +2,7 @@ import test from 'node:test'
 import { strict as assert } from 'node:assert'
 import { execFileSync } from 'node:child_process'
 import { readFileSync, existsSync } from 'node:fs'
-import { categoryOf, categories, monthCells, changeMonth, today, isDay, labelDate, validId, serialize, normalizeTags, searchPosts, newest, type Post } from '../src/model'
+import { categoryOf, categories, covers, monthCells, changeMonth, today, isDay, labelDate, validId, serialize, normalizeTags, searchPosts, newest, type Post } from '../src/model'
 import { readPost, readPosts } from '../scripts/content'
 import { toBase64 } from '../src/github'
 import { applyPending } from '../src/storage'
@@ -52,7 +52,10 @@ test('글 경로·표지·형식을 검증하고 파일 버전이 Git과 일치�
   for (const p of readPosts()) {
     const path = 'posts/' + p.id + '.md'
     assert.equal(p.sha,execFileSync('git',['hash-object',path],{encoding:'utf8'}).trim())
-    if (p.cover !== 'none') assert(existsSync('public/images/'+p.cover+'.webp'))
+    if (p.cover !== 'none') {
+      const stem = 'public/images/bookmarks/'+covers[p.cover].art
+      assert(existsSync(stem+'.svg') && existsSync(stem+'-card.png'))
+    }
     assert.equal(readPost(p.id, readFileSync(path,'utf8')).date, p.date)
   }
   assert.throws(()=>readPost('abc','---\ninvalid:true\n---\nbody'))
@@ -109,4 +112,34 @@ test('태그마다 점 하나만 만들고 글과 태그의 연결을 중복 없
     }
     assert.equal(JSON.stringify(sample),snapshot)
   }
+})
+
+test('책갈피 다섯 종은 이전 초안 키를 유지하고 각각 다른 공유 표지를 쓴다',()=>{
+  assert.deepEqual(Object.values(covers).map(c=>c.art),['wave','lava','aurora','dusk','nebula',null])
+  for (const {art} of Object.values(covers)) {
+    if (!art) continue
+    const stem = 'public/images/bookmarks/'+art
+    const svg = readFileSync(stem+'.svg','utf8')
+    assert.match(svg,/viewBox="0 0 120 280"/)
+    assert.doesNotMatch(svg,/<(?:script|foreignObject)\b|\shref="https?:/)
+    const png = readFileSync(stem+'-card.png')
+    assert.deepEqual([png.readUInt32BE(16),png.readUInt32BE(20)],[1200,630])
+  }
+})
+
+test('사진 목록에는 실제로 삽입한 이미지와 참조형 이미지만 한 번씩 들어간다',async()=>{
+  const {photoNames,photoName} = await import('../src/markup')
+  const a = 'a'.repeat(32)+'.png'
+  const b = 'b'.repeat(32)+'.jpg'
+  const c = 'c'.repeat(32)+'.webp'
+  const ref = (file:string) => '![사진](./images/'+file+')'
+  assert.equal(photoName('./images/'+a),a)
+  for (const path of ['../images/'+a,'./images/../'+b,'./images/'+c+'#hash','./images/'+a+'.html','https://example.com/images/'+a]) {
+    assert.equal(photoName(path),undefined)
+  }
+  const body = [
+    ref(a),ref(a),'![다른 사진][img]','[img]: ./images/'+b,'[글](./images/'+c+')',
+    '~~~md\n'+ref(c)+'\n~~~', '\\'+ref(c), String.fromCharCode(96)+ref(c)+String.fromCharCode(96),
+  ]
+  assert.deepEqual(photoNames(body.join('\n\n')),[a,b])
 })

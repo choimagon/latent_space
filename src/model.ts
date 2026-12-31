@@ -9,14 +9,15 @@ export function categoryOf(name: string): Category {
   if (name === '기술' || name === '개발' || name === '공부') return '기술'
   return '생각'
 }
+// The keys are stored in existing Markdown files and local drafts.
 export const covers = {
-  journal: '밤의 책상',
-  latent: '잠재 공간',
-  peaks: '저녁 산책',
-  library: '도서관',
-  moon: '달빛',
-  none: '표지 없음',
-}
+  moon: {name:'깊은 파도', art:'wave'},
+  journal: {name:'용암 흐름', art:'lava'},
+  library: {name:'민트 오로라', art:'aurora'},
+  peaks: {name:'노을 안개', art:'dusk'},
+  latent: {name:'보라 성운', art:'nebula'},
+  none: {name:'표지 없음', art:null},
+} as const
 export type Cover = keyof typeof covers
 export interface Post {
   id: string

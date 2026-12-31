@@ -84,9 +84,9 @@ export function labelPositions(nodes: ScreenNode[], width:number, height:number,
   for (const node of visible) {
     const isTag = node.kind==='tag'
     if (!isTag && (zoom < .85 || (width < 500 && visible.length>8 && zoom < 1.3))) continue
-    const text = (isTag ? '#' : '') + shorten(node.label, width>650 || zoom>1.3 ? 24 : 14)
+    const text = shorten(node.label, width>650 || zoom>1.3 ? 24 : 14)
     const size = isTag ? 13 : 12
-    const w = Array.from(text).reduce((sum,c)=>sum + (c.charCodeAt(0)<128 ? .6 : .94),0) * size / 2 + 5
+    const w = Array.from(text).reduce((sum,c)=>sum + (c.charCodeAt(0)<128 ? .6 : .94),isTag ? .7 : 0) * size / 2 + 5
     const h = size/2 + 4
     const dy = node.radius + h + 5
     const dx = node.radius + w + 6

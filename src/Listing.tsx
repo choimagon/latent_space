@@ -8,7 +8,7 @@ import {
   postLink, shortDate, type Post,
 } from './model'
 import { useJournal } from './context'
-import { BookmarkButton, CoverArt, Empty, Tags } from './Shared'
+import { BookmarkButton, CoverArt, Empty, TagName, Tags } from './Shared'
 import { load, store } from './storage'
 
 function Calendar() {
@@ -170,7 +170,7 @@ function Feed() {
     title = value
   } else if (page === 'tag') {
     list = posts.filter(p => p.tags.includes(value))
-    title = '#' + value
+    title = value
   } else if (page === 'bookmarks') {
     list = posts.filter(p => bookmarks.includes(p.id))
     title = '북마크'
@@ -185,7 +185,7 @@ function Feed() {
   }
   return <section className={'feed ' + (grid ? 'tile-view' : 'list-view') + (selected ? ' day-feed' : '')} aria-labelledby="feed-title">
     <div className="feed-bar">
-      <h2 id="feed-title" aria-live="polite">{title}<span>{total}</span></h2>
+      <h2 id="feed-title" aria-live="polite">{page === 'tag' ? <TagName tag={title}/> : title}<span className="feed-count">{total}</span></h2>
       {clear && <a className="icon-btn reset" href={page === 'tag' ? '#/tags' : '#/'} aria-label="필터 해제" title="필터 해제"><X size={16}/></a>}
       {page !== 'archive' && <div className="feed-tools">
         {page === 'tag' && <a className="icon-btn" title="태그 그래프에서 보기" aria-label="태그 그래프에서 보기" href={graphLink(value)}><Network size={18}/></a>}
