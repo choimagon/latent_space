@@ -1,12 +1,25 @@
-import {Fragment, useEffect, useState} from 'react'
-import ReactMarkdown from 'react-markdown'
+import {Fragment, useEffect, useState, type ComponentProps} from 'react'
+import ReactMarkdown, {type Components} from 'react-markdown'
 import breaks from 'remark-breaks'
 import katex from 'rehype-katex'
 import 'katex/dist/katex.min.css'
-import {photoName, syntax} from './markup'
+import {externalImage, imagePresentation, photoName, syntax} from './markup'
 import {freshPhoto, localPhoto, publishedPhoto} from './photos'
 
-function Photo({name,alt}: {name:string,alt:string}) {
+type ImageProps = ComponentProps<'img'> & {percent:number}
+
+function SizedImage({src,percent,...props}:ImageProps) {
+  const [naturalWidth,setNaturalWidth] = useState<{src:string,width:number}>()
+  const percentLimit = percent + '%'
+  const maxWidth = naturalWidth && naturalWidth.src === src
+    ? `min(${percentLimit}, ${naturalWidth.width * percent / 100}px)`
+    : percentLimit
+  return <img {...props} src={src} referrerPolicy="no-referrer"
+    style={percent < 100 ? {maxWidth} : undefined}
+    onLoad={event=>setNaturalWidth({src:event.currentTarget.getAttribute('src') ?? '',width:event.currentTarget.naturalWidth})}/>
+}
+
+function Photo({name,...props}:Omit<ImageProps,'src'|'onError'> & {name:string}) {
   const [src,setSource] = useState('')
   useEffect(()=>{
     let owned = '', cancelled = false
@@ -21,9 +34,17 @@ function Photo({name,alt}: {name:string,alt:string}) {
     }
   },[name])
   if (!src) return <span className="muted">사진 불러오는 중…</span>
-  return <img src={src} alt={alt} referrerPolicy="no-referrer" onError={()=>{
+  return <SizedImage {...props} src={src} onError={()=>{
     if (src === publishedPhoto(name)) setSource(freshPhoto(name))
   }}/>
+}
+
+const MarkdownImage:NonNullable<Components['img']> = ({src,alt,title})=>{
+  const presentation = imagePresentation(title)
+  const name = typeof src === 'string' && photoName(src)
+  if (name) return <Photo key={name} name={name} alt={alt ?? ''} {...presentation}/>
+  return typeof src === 'string' && externalImage(src)
+    ? <SizedImage loading="lazy" src={src} alt={alt ?? ''} {...presentation}/> : <span>{alt}</span>
 }
 
 function Code({text,language}: {text:string,language:string}) {
@@ -48,12 +69,7 @@ export function Markdown({text,inline=false}: {text:string,inline?:boolean}) {
     a: ({href, children}) => href && /^(https?:\/\/|mailto:)/i.test(href)
       ? <a href={href} target="_blank" rel="noopener noreferrer">{children}</a>
       : href?.startsWith('#/') ? <a href={href}>{children}</a> : <span>{children}</span>,
-    img: ({src,alt}) => {
-      const name = typeof src === 'string' && photoName(src)
-      if (name) return <Photo key={name} name={name} alt={alt ?? ''}/>
-      return typeof src === 'string' && /^https:\/\//i.test(src)
-        ? <img loading="lazy" referrerPolicy="no-referrer" src={src} alt={alt ?? ''}/> : <span>{alt}</span>
-    },
+    img: MarkdownImage,
     code: ({className,children})=>{
       const language = className?.match(/^language-([a-z0-9+#-]+)$/i)?.[1]
       return language && typeof children === 'string'

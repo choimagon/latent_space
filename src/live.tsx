@@ -1,8 +1,9 @@
 import {createRoot, type Root} from 'react-dom/client'
 import {StateEffect, StateField, type EditorState, type Range} from '@codemirror/state'
 import {Decoration, EditorView, WidgetType, type DecorationSet} from '@codemirror/view'
-import type {Nodes} from 'mdast'
-import {parseBody} from './markup'
+import {isolateHistory} from '@codemirror/commands'
+import type {Image, Nodes} from 'mdast'
+import {externalImage, imagePresentation, imageSizes, parseBody, photoName, resizeImage} from './markup'
 import {Markdown} from './Markdown'
 
 const roots = new WeakMap<HTMLElement,Root>()
@@ -10,7 +11,7 @@ export const draggedPhotos = new WeakMap<EditorView,{from:number,text:string}>()
 
 // A widget changes only the display. Copy, undo and storage still use Markdown.
 class Rendered extends WidgetType {
-  constructor(readonly text:string, readonly block:boolean) { super() }
+  constructor(readonly text:string, readonly block:boolean, readonly image?:Image) { super() }
   eq(other:Rendered) { return other.text === this.text && other.block === this.block }
   ignoreEvent(e:Event) { return !['dragover','dragleave','drop'].includes(e.type) }
   toDOM(view:EditorView) {
@@ -18,7 +19,21 @@ class Rendered extends WidgetType {
     el.className = this.block ? 'rendered-block' : 'rendered-inline prose'
     el.title = '원문 편집'
     el.contentEditable = 'false'
+    el.addEventListener('load',()=>view.requestMeasure(),true)
+    const root = createRoot(el)
+    roots.set(el,root)
+    this.render(el,view,root)
+    return el
+  }
+  updateDOM(el:HTMLElement, view:EditorView, previous:Rendered) {
+    const root = roots.get(el)
+    if (!root || !this.image || this.block !== previous.block || this.image.url !== previous.image?.url) return false
+    this.render(el,view,root)
+    return true
+  }
+  private render(el:HTMLElement, view:EditorView, root:Root) {
     const edit = (event:MouseEvent) => {
+      if (event.target instanceof Element && event.target.closest('.photo-size')) return
       event.preventDefault()
       if (view.state.readOnly) return
       const start = view.posAtDOM(el)
@@ -45,11 +60,26 @@ class Rendered extends WidgetType {
       el.ondragend = ()=>{draggedPhotos.delete(view)}
     } else el.onmousedown = e=>e.preventDefault()
     el.onclick = edit
-    el.addEventListener('load',()=>view.requestMeasure(),true)
-    const root = createRoot(el)
-    roots.set(el,root)
-    root.render(<Markdown text={this.text} inline={!this.block}/>)
-    return el
+    const image = this.image
+    root.render(<>
+      <Markdown text={this.text} inline={!this.block}/>
+      {image && <label className="photo-size">사진 크기
+        <select aria-label="사진 크기" value={imagePresentation(image.title).percent} onChange={event=>{
+          const percent = imageSizes.find(size=>String(size)===event.target.value)
+          if (!percent || view.state.readOnly) return
+          const from = view.posAtDOM(el)
+          const to = from + this.text.length
+          if (view.state.sliceDoc(from,to) !== this.text) return
+          view.dispatch({
+            changes:{from,to,insert:resizeImage(image,percent)},
+            annotations:isolateHistory.of('full'),
+            userEvent:'input.format',
+          })
+        }}>
+          {imageSizes.map(size=><option key={size} value={size}>{size===100 ? '기본' : size+'%'}</option>)}
+        </select>
+      </label>}
+    </>)
   }
   destroy(el:HTMLElement) {
     const root = roots.get(el)
@@ -80,7 +110,8 @@ function display(state:EditorState, focused:boolean):Display {
       case 'math': case 'code': case 'table': case 'thematicBreak': case 'image': case 'inlineMath': {
         if (!editing) {
           const block = first.from === a && last.to === b && (node.type !== 'inlineMath' || first.text.startsWith('$$'))
-          const widget = new Rendered(doc.sliceString(a,b),block)
+          const image = node.type === 'image' && (photoName(node.url) || externalImage(node.url)) ? node : undefined
+          const widget = new Rendered(doc.sliceString(a,b),block,image)
           parts.push(Decoration.replace({widget,block,inclusive:block}).range(a,b))
         } else if (node.type === 'code' || node.type === 'math' || node.type === 'table') {
           for (let i=first.number;i<=last.number;i++) line(doc.line(i).from,'source-block')
