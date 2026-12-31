@@ -1,22 +1,25 @@
-import {Fragment, useEffect, useState, type ComponentProps} from 'react'
+import {createContext, Fragment, useContext, useEffect, useState, type ComponentProps} from 'react'
 import ReactMarkdown, {type Components} from 'react-markdown'
 import breaks from 'remark-breaks'
 import katex from 'rehype-katex'
 import 'katex/dist/katex.min.css'
 import {externalImage, imagePresentation, photoName, syntax} from './markup'
 import {freshPhoto, localPhoto, publishedPhoto} from './photos'
+import {PhotoResize} from './PhotoResize'
 
 type ImageProps = ComponentProps<'img'> & {percent:number}
+const ResizeContext = createContext<((percent:number)=>void)|undefined>(undefined)
 
 function SizedImage({src,percent,...props}:ImageProps) {
+  const resize = useContext(ResizeContext)
   const [naturalWidth,setNaturalWidth] = useState<{src:string,width:number}>()
+  const width = naturalWidth?.src===src ? naturalWidth?.width : undefined
   const percentLimit = percent + '%'
-  const maxWidth = naturalWidth && naturalWidth.src === src
-    ? `min(${percentLimit}, ${naturalWidth.width * percent / 100}px)`
-    : percentLimit
-  return <img {...props} src={src} referrerPolicy="no-referrer"
-    style={percent < 100 ? {maxWidth} : undefined}
+  const maxWidth = width ? `min(${percentLimit}, ${width * percent / 100}px)` : percentLimit
+  const image = <img {...props} src={src} referrerPolicy="no-referrer"
+    style={!resize && percent < 100 ? {maxWidth} : undefined}
     onLoad={event=>setNaturalWidth({src:event.currentTarget.getAttribute('src') ?? '',width:event.currentTarget.naturalWidth})}/>
+  return resize ? <PhotoResize width={width} percent={percent} onResize={resize}>{image}</PhotoResize> : image
 }
 
 function Photo({name,...props}:Omit<ImageProps,'src'|'onError'> & {name:string}) {
@@ -61,9 +64,9 @@ function Code({text,language}: {text:string,language:string}) {
     : <code className={'language-'+language}>{text}</code>
 }
 
-export function Markdown({text,inline=false}: {text:string,inline?:boolean}) {
+export function Markdown({text,inline=false,onImageResize}: {text:string,inline?:boolean,onImageResize?:(size:number)=>void}) {
   const Wrapper = inline ? Fragment : 'div'
-  return <Wrapper {...(inline ? {} : {className:'prose'})}><ReactMarkdown skipHtml remarkPlugins={[...syntax, breaks]}
+  return <ResizeContext.Provider value={onImageResize}><Wrapper {...(inline ? {} : {className:'prose'})}><ReactMarkdown skipHtml remarkPlugins={[...syntax, breaks]}
     rehypePlugins={[[katex,{trust:false, maxSize:12, maxExpand:500, errorColor:'#ffacbc'}]]} components={{
     p: ({children}) => inline ? <>{children}</> : <p>{children}</p>,
     a: ({href, children}) => href && /^(https?:\/\/|mailto:)/i.test(href)
@@ -76,5 +79,5 @@ export function Markdown({text,inline=false}: {text:string,inline?:boolean}) {
         ? <Code text={children} language={language}/> : <code>{children}</code>
     },
     table: ({children}) => <div className="table-wrap"><table>{children}</table></div>,
-  }}>{text}</ReactMarkdown></Wrapper>
+  }}>{text}</ReactMarkdown></Wrapper></ResizeContext.Provider>
 }

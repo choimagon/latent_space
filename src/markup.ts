@@ -13,18 +13,19 @@ export function photoName(url:string) {
   return /^\.\/images\/([0-9a-f]{32}\.(?:png|jpg|webp|gif|avif))$/.exec(url)?.[1]
 }
 
-export const imageSizes = [25,50,75,100] as const
+export const minImageSize = 10
 export const externalImage = (url:string) => /^https:\/\//i.test(url)
 
 export function imagePresentation(title:string | null | undefined) {
-  const size = /(?:^| )\{width=(25|50|75)%\}$/.exec(title ?? '')
+  const text = title ?? ''
+  const size = /(?:^| )\{width=([1-9][0-9]|100)%\}$/.exec(text)
   return {
-    title: size ? title!.slice(0,size.index) || undefined : title ?? undefined,
+    title: (size ? text.slice(0,size.index) : text) || undefined,
     percent: size ? Number(size[1]) : 100,
   }
 }
 
-export function resizeImage(image:Image, percent:typeof imageSizes[number]) {
+export function resizeImage(image:Image, percent:number) {
   const {title} = imagePresentation(image.title)
   const marker = percent === 100 ? '' : '{width='+percent+'%}'
   return toMarkdown({...image,title:[title,marker].filter(Boolean).join(' ')}).trimEnd()

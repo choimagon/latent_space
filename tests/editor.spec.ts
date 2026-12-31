@@ -1,4 +1,4 @@
-import {test,expect,type Page} from '@playwright/test'
+import {test,expect,type Locator,type Page} from '@playwright/test'
 import {readFile} from 'node:fs/promises'
 import {unzipSync,strFromU8} from 'fflate'
 import {readPost} from '../scripts/content'
@@ -9,6 +9,15 @@ const imageFile = 'public/images/bookshelf-180.png'
 const button = (p:Page,name:string)=>p.getByRole('button',{name,exact:true})
 const body = (p:Page)=>p.getByRole('textbox',{name:'본문',exact:true})
 const saved = (p:Page)=>p.evaluate<string>(()=>JSON.parse(localStorage.getItem('latent-space:v1:draft:note-1') ?? 'null')?.post.body)
+
+async function grabResizeHandle(page:Page, handle:Locator) {
+  await handle.scrollIntoViewIfNeeded()
+  const {x,y,width,height} = (await handle.boundingBox())!
+  const start = {x:x+width/2,y:y+height/2}
+  await page.mouse.move(start.x,start.y)
+  await page.mouse.down()
+  return start
+}
 
 test.beforeEach(async({page})=>{
   await page.route('https://api.github.com/**',r=>r.abort())
@@ -210,7 +219,9 @@ test('사진과 글을 한 커밋에 저장하고 충돌 시 초안을 보존한
   await body(page).fill('앞 문장')
   await page.getByLabel('사진 파일').setInputFiles(imageFile)
   await expect(body(page).locator('img[alt="사진"]')).toBeVisible()
-  await body(page).getByLabel('사진 크기').selectOption('50')
+  const start = await grabResizeHandle(page,body(page).getByRole('slider',{name:'사진 크기'}))
+  await page.mouse.move(start.x-45,start.y,{steps:5})
+  await page.mouse.up()
   const original = await saved(page)
   name = photoNames(original)[0]
   await button(page,'임시 저장').click()
@@ -327,34 +338,40 @@ test('좁은 화면에서 사진 설명을 고치고 Enter를 눌러도 이미�
   await expect(page.locator('.preview .prose')).toContainText('아래 문장')
 })
 
-test('사진마다 크기를 선택하고 새로고침과 미리보기에서도 비율을 유지한다',async({page})=>{
+test('사진 모서리를 끌면 실시간으로 줄어들고 놓으면 사진마다 크기를 저장한다',async({page})=>{
   await page.setViewportSize({width:390,height:820})
   const ed = body(page)
   await page.getByLabel('사진 파일').setInputFiles([imageFile,'public/images/bookmarks/wave-card.png'])
-  const sizes = ed.getByLabel('사진 크기')
+  const handles = ed.getByRole('slider',{name:'사진 크기'})
   const images = ed.locator('img[alt="사진"]')
-  await expect(sizes).toHaveCount(2)
+  await expect(handles).toHaveCount(2)
   await expect(images.first()).toHaveCSS('width','180px')
   const before = await saved(page)
-  await sizes.first().selectOption('25')
-  await expect(images.first()).toHaveCSS('width','45px')
-  await expect(images.first()).toHaveCSS('height','45px')
-  await sizes.last().selectOption('50')
+  const first = await grabResizeHandle(page,handles.first())
+  await page.mouse.move(first.x-36,first.y,{steps:6})
+  await expect(images.first()).toHaveCSS('width','108px')
+  await expect(images.first()).toHaveCSS('height','108px')
+  expect(await saved(page)).toBe(before)
+  await page.mouse.up()
+  await expect.poll(()=>saved(page)).toContain('"{width=60%}"')
+  const largeWidth = (await images.last().boundingBox())!.width
+  const last = await grabResizeHandle(page,handles.last())
+  await page.mouse.move(last.x-largeWidth/4,last.y,{steps:6})
+  await page.mouse.up()
+  await expect.poll(()=>saved(page)).toContain('"{width=50%}"')
   const resized = await saved(page)
   expect(photoNames(resized)).toEqual(photoNames(before))
-  expect(resized).toContain('"{width=25%}"')
-  expect(resized).toContain('"{width=50%}"')
   await page.reload()
-  await expect(sizes.first()).toHaveValue('25')
-  await expect(sizes.last()).toHaveValue('50')
-  await expect(images.first()).toHaveCSS('width','45px')
+  await expect(handles.first()).toHaveAttribute('aria-valuenow','60')
+  await expect(handles.last()).toHaveAttribute('aria-valuenow','50')
+  await expect(images.first()).toHaveCSS('width','108px')
   await button(page,'미리보기').click()
   const preview = page.locator('.preview img[alt="사진"]')
-  await expect(preview.first()).toHaveCSS('width','45px')
+  await expect(preview.first()).toHaveCSS('width','108px')
   expect(await preview.last().evaluate(img=>img.clientWidth)).toBeCloseTo(176,-1)
-  await expect(page.getByLabel('사진 크기')).toHaveCount(0)
+  await expect(page.getByRole('slider',{name:'사진 크기'})).toHaveCount(0)
   await button(page,'편집').click()
-  await sizes.first().selectOption('100')
+  await handles.first().press('End')
   await expect(images.first()).toHaveCSS('width','180px')
-  expect((await saved(page)).includes('{width=25%}')).toBe(false)
+  expect((await saved(page)).includes('{width=60%}')).toBe(false)
 })

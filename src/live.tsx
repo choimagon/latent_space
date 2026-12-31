@@ -3,7 +3,7 @@ import {StateEffect, StateField, type EditorState, type Range} from '@codemirror
 import {Decoration, EditorView, WidgetType, type DecorationSet} from '@codemirror/view'
 import {isolateHistory} from '@codemirror/commands'
 import type {Image, Nodes} from 'mdast'
-import {externalImage, imagePresentation, imageSizes, parseBody, photoName, resizeImage} from './markup'
+import {externalImage, parseBody, photoName, resizeImage} from './markup'
 import {Markdown} from './Markdown'
 
 const roots = new WeakMap<HTMLElement,Root>()
@@ -33,7 +33,7 @@ class Rendered extends WidgetType {
   }
   private render(el:HTMLElement, view:EditorView, root:Root) {
     const edit = (event:MouseEvent) => {
-      if (event.target instanceof Element && event.target.closest('.photo-size')) return
+      if (event.target instanceof Element && event.target.closest('.photo-resize')) return
       event.preventDefault()
       if (view.state.readOnly) return
       const start = view.posAtDOM(el)
@@ -61,25 +61,18 @@ class Rendered extends WidgetType {
     } else el.onmousedown = e=>e.preventDefault()
     el.onclick = edit
     const image = this.image
-    root.render(<>
-      <Markdown text={this.text} inline={!this.block}/>
-      {image && <label className="photo-size">사진 크기
-        <select aria-label="사진 크기" value={imagePresentation(image.title).percent} onChange={event=>{
-          const percent = imageSizes.find(size=>String(size)===event.target.value)
-          if (!percent || view.state.readOnly) return
-          const from = view.posAtDOM(el)
-          const to = from + this.text.length
-          if (view.state.sliceDoc(from,to) !== this.text) return
-          view.dispatch({
-            changes:{from,to,insert:resizeImage(image,percent)},
-            annotations:isolateHistory.of('full'),
-            userEvent:'input.format',
-          })
-        }}>
-          {imageSizes.map(size=><option key={size} value={size}>{size===100 ? '기본' : size+'%'}</option>)}
-        </select>
-      </label>}
-    </>)
+    const resize = image && ((percent:number)=>{
+      if (view.state.readOnly) return
+      const from = view.posAtDOM(el)
+      const to = from + this.text.length
+      if (view.state.sliceDoc(from,to) !== this.text) return
+      view.dispatch({
+        changes:{from,to,insert:resizeImage(image,percent)},
+        annotations:isolateHistory.of('full'),
+        userEvent:'input.format',
+      })
+    })
+    root.render(<Markdown text={this.text} inline={!this.block} onImageResize={resize}/>)
   }
   destroy(el:HTMLElement) {
     const root = roots.get(el)
